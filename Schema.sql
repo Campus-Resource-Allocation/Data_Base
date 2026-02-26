@@ -2,8 +2,8 @@
 -- 1. DEPARTMENTS
 -- ============================================================
 CREATE TABLE Departments (
-    department_id   INT          IDENTITY(1,1)   NOT NULL,
-    name            VARCHAR(100)                 NOT NULL,
+    department_id   INT          IDENTITY(1,1)   NOT NULL,--new id assign to the new department
+    name            VARCHAR(100)                 NOT NULL,--like cs,ee,ds etc
 
     CONSTRAINT PK_Departments       PRIMARY KEY (department_id),
     CONSTRAINT UQ_Departments_Name  UNIQUE      (name)
@@ -14,11 +14,11 @@ CREATE TABLE Departments (
 -- 2. TEACHERS
 -- ============================================================
 CREATE TABLE Teachers (
-    teacher_id      INT           IDENTITY(1,1)   NOT NULL,
-    name            VARCHAR(100)                  NOT NULL,
-    department_id   INT                           NULL,
-    email           VARCHAR(100)                  NOT NULL,
-    is_available    BIT                           NOT NULL  DEFAULT 1,
+    teacher_id      INT           IDENTITY(1,1)   NOT NULL,-- hr teacher ko ak new id assign ho jati hay
+    name            VARCHAR(100)                  NOT NULL,-- name of the teacher
+    department_id   INT                           NULL,-- kon sa teacher kis department may kam kr rha hay 
+    email           VARCHAR(100)                  NOT NULL,-- email to give info about the current class 
+    is_available    BIT                           NOT NULL  DEFAULT 1,--teacher valiable hay ya nai
 
     CONSTRAINT PK_Teachers          PRIMARY KEY (teacher_id),
     CONSTRAINT UQ_Teachers_Email    UNIQUE      (email),
@@ -35,10 +35,10 @@ CREATE TABLE Teachers (
 CREATE TABLE Students (
     roll_number        VARCHAR(20)                   NOT NULL,   -- User enters manually e.g. 24L-0608
     name               VARCHAR(100)                  NOT NULL,
-    batch_year         SMALLINT                      NOT NULL,
-    section            CHAR(2)                       NOT NULL,
-    department_id      INT                           NOT NULL,
-    enrollment_status  VARCHAR(20)                   NOT NULL  DEFAULT 'Active',
+    batch_year         SMALLINT                      NOT NULL,--24,23 etc
+    section            CHAR(2)                       NOT NULL,--3e etc
+    department_id      INT                           NOT NULL,--kis department ka student hay
+    enrollment_status  VARCHAR(20)                   NOT NULL  DEFAULT 'Active',--graduate ya semester freez to nai kra ya wa 
     email              VARCHAR(100)                  NOT NULL,
 
     CONSTRAINT PK_Students          PRIMARY KEY (roll_number),  -- roll_number is PK, must be unique
@@ -55,12 +55,12 @@ CREATE TABLE Students (
 -- 4. ROOMS
 -- ============================================================
 CREATE TABLE Rooms (
-    room_id      INT          IDENTITY(1,1)   NOT NULL,
-    room_number  VARCHAR(3)                   NOT NULL,
-    building     VARCHAR(100)                 NOT NULL,
-    floor        INT                          NOT NULL,
-    capacity     INT                          NOT NULL,
-    room_type    VARCHAR(20)                  NOT NULL,
+    room_id      INT          IDENTITY(1,1)   NOT NULL,-- hr room ko ak id assign ho jai gi
+    room_number  VARCHAR(3)                   NOT NULL,-- also primary key but for the safer side hm isko use nai kr rhay 
+    building     VARCHAR(100)                 NOT NULL,--kis building may class hay like new building electrical etc 
+    floor        INT                          NOT NULL,--kon sa floor hay
+    capacity     INT                          NOT NULL,--kitni capacity hay class ki
+    room_type    VARCHAR(20)                  NOT NULL,-- lab hay ya class hay 
 
     CONSTRAINT PK_Rooms           PRIMARY KEY (room_id),
     CONSTRAINT UQ_Rooms_Number    UNIQUE      (room_number),
@@ -73,8 +73,8 @@ CREATE TABLE Rooms (
 -- 5. COURSES
 -- ============================================================
 CREATE TABLE Courses (
-    course_code   VARCHAR(20)   NOT NULL,
-    name          VARCHAR(100)  NOT NULL,
+    course_code   VARCHAR(20)   NOT NULL,--course code like CS2001
+    name          VARCHAR(100)  NOT NULL,--name of the course like DataBase
     credit_hours  INT           NOT NULL,
     department_id INT           NOT NULL,
     course_type   VARCHAR(10)   NOT NULL,
@@ -95,8 +95,8 @@ CREATE TABLE Courses (
 -- 6. TIMESLOTS
 -- ============================================================
 CREATE TABLE TimeSlots (
-    slot_id     INT         IDENTITY(1,1)   NOT NULL,
-    day         VARCHAR(10)                 NOT NULL,
+    slot_id     INT         IDENTITY(1,1)   NOT NULL,--hr ko ak new id assign ho jai gi 
+    day         VARCHAR(10)                 NOT NULL,--kis din hay 
     start_time  TIME                        NOT NULL,
     end_time    TIME                        NOT NULL,
 
@@ -111,7 +111,7 @@ CREATE TABLE TimeSlots (
 -- 7. SCHEDULES   (Core table — drives all 3 features)
 -- ============================================================
 CREATE TABLE Schedules (
-    schedule_id   INT          IDENTITY(1,1)   NOT NULL,
+    schedule_id   INT          IDENTITY(1,1)   NOT NULL,--simple primary key
     course_code   VARCHAR(20)                  NOT NULL,
     room_id       INT                          NOT NULL,
     teacher_id    INT                          NOT NULL,
