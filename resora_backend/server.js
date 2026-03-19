@@ -1,5 +1,7 @@
 const express = require('express');
-require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+require('dotenv').config({ 
+    path: '/home/subhan/All/FAST/4th_semes/Projects/DB_project/Backend/resora_backend/.env' 
+});
 const app = express();
 app.use(express.json());
 
