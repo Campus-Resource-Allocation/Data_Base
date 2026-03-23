@@ -1,30 +1,28 @@
-const sql = require('mssql');
-const path = require('path');
-require('dotenv').config({ 
-    path: path.join(__dirname, '..', '.env') 
-});
-const config = {
-    server: 'localhost',
-    database: 'Resora',
-    user: 'sa',
-    password: process.env.DB_PASSWORD,
-    // password: 'Subhan@06',
+const { Sequelize } = require("sequelize");
+require("dotenv").config({ path: require("path").join(__dirname, "../.env") });
+const sequelize = new Sequelize(
+  "Resora",      // database
+  "sa",          // user
+  process.env.DB_PASSWORD,  // password
+  {
+    host: "localhost",
     port: 1433,
-    options: {
+    dialect: "mssql",
+    dialectOptions: {
+      options: {
         trustServerCertificate: true,
-        encrypt: false
-    }
-};
+        encrypt: false,
+      },
+    },
+    logging: false,
+  }
+);
 
-const poolPromise = new sql.ConnectionPool(config)
-    .connect()
-    .then(pool => {
-        console.log('✅ Connected to SQL Server');
-        return pool;
-    })
-    .catch(err => {
-        console.error('❌ Connection failed:', err.message);
-        process.exit(1);
-    });
+sequelize.authenticate()
+  .then(() => console.log("✅ Connected to SQL Server"))
+  .catch(err => {
+    console.error("❌ Connection failed:", err.message);
+    process.exit(1);
+  });
 
-module.exports = { sql, poolPromise };
+module.exports = { sequelize };
