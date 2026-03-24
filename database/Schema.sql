@@ -405,3 +405,29 @@ BEGIN
     VALUES (@roll_number, @name, @batch_year, @section, @department_id, @enrollment_status, @email);
 END;
 GO
+-- ============================================================
+-- TA TABLE 
+-- ============================================================
+CREATE TABLE TAs (
+    ta_id           INT          IDENTITY(1,1)   NOT NULL,
+    roll_number     VARCHAR(20)                  NOT NULL,
+    name            VARCHAR(100)                 NOT NULL,
+    email           VARCHAR(100)                 NOT NULL,
+    department_id   INT                          NOT NULL,
+
+    CONSTRAINT PK_TAs           PRIMARY KEY (ta_id),
+    CONSTRAINT UQ_TAs_Email     UNIQUE      (email),
+    CONSTRAINT UQ_TAs_Roll      UNIQUE      (roll_number),
+
+    -- TA must be an existing student
+    CONSTRAINT FK_TAs_Student   FOREIGN KEY (roll_number)
+                                REFERENCES  Students(roll_number)
+                                ON UPDATE CASCADE
+                                ON DELETE NO ACTION,
+
+    -- TA belongs to a department
+    CONSTRAINT FK_TAs_Dept      FOREIGN KEY (department_id)
+                                REFERENCES  Departments(department_id)
+                                ON UPDATE CASCADE
+                                ON DELETE NO ACTION
+);
