@@ -3,13 +3,13 @@ const { sequelize } = require("../../config/db_config");
 class TeacherService {
 
     // 1. Get all teachers
-    async getAll() {
+    async get_all() {
         const [result] = await sequelize.query(`SELECT * FROM Teachers`, { replacements: [] });
         return result;
     }
 
     // 2. Get teacher by id
-    async getById(teacher_id) {
+    async get_by_id(teacher_id) {
         const [result] = await sequelize.query(`SELECT * FROM Teachers 
                                             WHERE teacher_id = ?`, { replacements: [teacher_id] });
         return result[0];
@@ -37,21 +37,22 @@ class TeacherService {
         return result;
     }
 
-    // 6. Get teacher with department — you do this one
-    async getTeacherWithDepartment(teacher_id) {
+    // 6. Get teacher with department
+    async get_teacher_with_department(teacher_id) {
         const [result] = await sequelize.query(`SELECT  t.teacher_id, t.name AS teacher_name, t.email, t.is_available,
                                             FROM Teachers t LEFT JOIN Departments d ON t.department_id=d.department_id
                                             WHERE t.teacher_id=?`, { replacements: [teacher_id] });
         return result;
     }
 
-    // 7. Get available teachers — you do this one
-    async getAvailableTeachers() {
+    // 7. Get available teachers
+    async get_available_teachers() {
         const [result] = await sequelize.query(`SELECT * FROM Teachers WHERE is_available = 1`, { replacements: [] });
         return result;
     }
 
-    async updateAvailability(teacher_id, is_available) {
+    // 8. Update availability
+    async update_availability(teacher_id, is_available) {
         const [result] = await sequelize.query(`UPDATE Teachers SET is_available = ? WHERE teacher_id = ?`, { replacements: [is_available, teacher_id] });
         return result;
     }

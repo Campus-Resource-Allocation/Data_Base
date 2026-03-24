@@ -3,7 +3,7 @@ const { sequelize } = require("../../config/db_config");
 class DepartmentService {
 
     // 1. Get all departments
-    async getAll() {
+    async get_all() {
         const [result] = await sequelize.query(
             `SELECT * FROM Departments`
         );
@@ -11,7 +11,7 @@ class DepartmentService {
     }
 
     // 2. Get department by id
-    async getById(department_id) {
+    async get_by_id(department_id) {
         const [result] = await sequelize.query(
             `SELECT * FROM Departments WHERE department_id = ?`,
             { replacements: [department_id] }
@@ -47,7 +47,7 @@ class DepartmentService {
     }
 
     // 6. Get department with all its teachers
-    async getDepartmentWithTeachers(department_id) {
+    async get_department_with_teachers(department_id) {
         const [result] = await sequelize.query(
             `SELECT d.department_id, d.name AS department_name,
               t.teacher_id, t.name AS teacher_name, t.email
@@ -60,7 +60,7 @@ class DepartmentService {
     }
 
     // 7. Get department with all its courses
-    async getDepartmentWithCourses(department_id) {
+    async get_department_with_courses(department_id) {
         const [result] = await sequelize.query(
             `SELECT d.department_id, d.name AS department_name,
               c.course_code, c.name AS course_name, c.credit_hours, c.semester

@@ -3,13 +3,13 @@ const { sequelize } = require("../../config/db_config");
 class CourseService {
 
     // 1. Get all courses (SELECT)
-    async getAll() {
+    async get_all() {
         const [result] = await sequelize.query(`SELECT * FROM Courses`, { replacements: [] });
         return result;
     }
 
     // 2. Get course by code (SELECT + WHERE)
-    async getById(course_code) {
+    async get_by_id(course_code) {
         const [result] = await sequelize.query(`SELECT * FROM Courses WHERE course_code = ?`, { replacements: [course_code] });
         return result[0];
     }
@@ -36,13 +36,13 @@ class CourseService {
     }
 
     // 6. Search course by name (LIKE)
-    async searchByName(name) {
+    async search_by_name(name) {
         const [result] = await sequelize.query(`SELECT * FROM Courses WHERE name LIKE ?`, { replacements: [`%${name}%`] });
         return result;
     }
 
     // 7. Get courses by semester ordered by credit hours (WHERE + ORDER BY)
-    async getBySemester(semester) {
+    async get_by_semester(semester) {
         const [result] = await sequelize.query(`SELECT * FROM Courses 
                                             WHERE semester = ? 
                                             ORDER BY credit_hours DESC`, { replacements: [semester] });
@@ -50,7 +50,7 @@ class CourseService {
     }
 
     // 8. Count courses per department (COUNT + GROUP BY)
-    async countByDepartment() {
+    async count_by_department() {
         const [result] = await sequelize.query(`SELECT department_id, COUNT(*) AS total_courses 
                                             FROM Courses 
                                             GROUP BY department_id`, { replacements: [] });
@@ -58,7 +58,7 @@ class CourseService {
     }
 
     // 9. Get departments with more than 5 courses (HAVING + GROUP BY)
-    async getDepartmentsWithManyCourses() {
+    async get_departments_with_many_courses() {
         const [result] = await sequelize.query(`SELECT department_id, COUNT(*) AS total_courses 
                                             FROM Courses 
                                             GROUP BY department_id 
@@ -67,7 +67,7 @@ class CourseService {
     }
 
     // 10. Get courses with department info (JOIN)
-    async getCoursesWithDepartment() {
+    async get_courses_with_department() {
         const [result] = await sequelize.query(`SELECT c.course_code, c.name AS course_name, c.credit_hours, c.course_type, c.semester,
                                                    d.department_id, d.name AS department_name
                                             FROM Courses c 
@@ -76,7 +76,7 @@ class CourseService {
     }
 
     // 11. Get courses with their schedules (LEFT JOIN)
-    async getCoursesWithSchedules() {
+    async get_courses_with_schedules() {
         const [result] = await sequelize.query(`SELECT c.course_code, c.name AS course_name, c.semester,
                                                    s.schedule_id, s.section, s.batch_year
                                             FROM Courses c 
@@ -85,7 +85,7 @@ class CourseService {
     }
 
     // 12. Get courses with avg credit hours per department (AVG + GROUP BY)
-    async getAvgCreditHoursByDepartment() {
+    async get_avg_credit_hours_by_department() {
         const [result] = await sequelize.query(`SELECT department_id, AVG(credit_hours) AS avg_credit_hours
                                             FROM Courses
                                             GROUP BY department_id`, { replacements: [] });
@@ -93,7 +93,7 @@ class CourseService {
     }
 
     // 13. Get courses that are scheduled (SUB QUERY)
-    async getScheduledCourses() {
+    async get_scheduled_courses() {
         const [result] = await sequelize.query(`SELECT * FROM Courses 
                                             WHERE course_code IN (
                                               SELECT course_code FROM Schedules
@@ -102,7 +102,7 @@ class CourseService {
     }
 
     // 14. Get courses by type and department (WHERE + ORDER BY)
-    async getByTypeAndDepartment(course_type, department_id) {
+    async get_by_type_and_department(course_type, department_id) {
         const [result] = await sequelize.query(`SELECT * FROM Courses 
                                             WHERE course_type = ? AND department_id = ?
                                             ORDER BY semester ASC`, { replacements: [course_type, department_id] });
@@ -110,7 +110,7 @@ class CourseService {
     }
 
     // 15. Get total credit hours per semester (SUM + GROUP BY)
-    async getTotalCreditHoursBySemester() {
+    async get_total_credit_hours_by_semester() {
         const [result] = await sequelize.query(`SELECT semester, SUM(credit_hours) AS total_credit_hours
                                             FROM Courses
                                             GROUP BY semester

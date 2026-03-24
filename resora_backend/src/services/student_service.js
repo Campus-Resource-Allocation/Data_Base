@@ -3,14 +3,14 @@ const { sequelize } = require("../../config/db_config");
 class StudentService {
 
     // 1. Get all students
-    async getAll() {
+    async get_all() {
         const [result] = await sequelize.query(`SELECT * 
                                             FROM Students`, { replacements: [] });
         return result;
     }
 
     // 2. Get student by roll number
-    async getById(roll_number) {
+    async get_by_id(roll_number) {
         const [result] = await sequelize.query(`SELECT * 
                                             FROM Students 
                                             WHERE roll_number = ?`, { replacements: [roll_number] });
@@ -41,7 +41,7 @@ class StudentService {
     }
 
     // 6. Get students by department
-    async getByDepartment(department_id) {
+    async get_by_department(department_id) {
         const [result] = await sequelize.query(`SELECT * 
                                             FROM Students 
                                             WHERE department_id = ?`, { replacements: [department_id] });
@@ -49,7 +49,7 @@ class StudentService {
     }
 
     // 7. Get students by batch and section
-    async getByBatchAndSection(batch_year, section) {
+    async get_by_batch_and_section(batch_year, section) {
         const [result] = await sequelize.query(`SELECT * FROM Students 
                                             WHERE batch_year = ? 
                                             AND section = ?`, { replacements: [batch_year, section] });
@@ -57,7 +57,7 @@ class StudentService {
     }
 
     // 8. Update enrollment status
-    async updateEnrollmentStatus(roll_number, enrollment_status) {
+    async update_enrollment_status(roll_number, enrollment_status) {
         const [result] = await sequelize.query(`UPDATE Students 
                                             SET enrollment_status = ? 
                                             WHERE roll_number = ?`, { replacements: [enrollment_status, roll_number] });
@@ -65,7 +65,7 @@ class StudentService {
     }
 
     // 9. Get student with department info
-    async getStudentWithDepartment(roll_number) {
+    async get_student_with_department(roll_number) {
         const [result] = await sequelize.query(`SELECT s.roll_number, s.name AS student_name, s.batch_year, s.section, s.email, s.enrollment_status,
                                                    d.department_id, d.name AS department_name
                                             FROM Students s LEFT JOIN Departments d ON s.department_id = d.department_id
