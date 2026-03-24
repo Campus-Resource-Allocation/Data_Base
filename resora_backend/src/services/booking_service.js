@@ -9,7 +9,7 @@ class BookService {
   // 1. Check for room conflict on a given slot + date (UC-11 trigger)
   // WHY: Single EXISTS short-circuits on first match — faster than COUNT(*) which scans all rows
   // WHY: active checks folded into the same EXISTS to avoid two extra IN subquery scans
-  async hasRoomConflict(room_id, time_slot_id, booking_date) {
+  async has_room_conflict(room_id, time_slot_id, booking_date) {
     const [result] = await sequelize.query(
       `SELECT CASE WHEN EXISTS (
          SELECT 1 FROM Bookings b
@@ -28,8 +28,8 @@ class BookService {
   // 2. Create a new booking with status = Pending
   // WHY: EXISTS instead of IN — stops scanning once a match is found
   // WHY: UNION ALL instead of UNION — no dedup overhead since teacher_id and ta_id are disjoint
-  async bookRoom(user_id, room_id, time_slot_id, booking_date, purpose) {
-    const conflict = await this.hasRoomConflict(room_id, time_slot_id, booking_date);
+  async book_room(user_id, room_id, time_slot_id, booking_date, purpose) {
+    const conflict = await this.has_room_conflict(room_id, time_slot_id, booking_date);
     if (conflict) {
       return { success: false, message: "Room unavailable. Please choose another room." };
     }
@@ -75,7 +75,7 @@ class BookService {
   // WHY: Teacher/TA name + dept resolved via LEFT JOIN on derived subquery (one scan each table)
   //      instead of correlated subqueries that re-execute per row
   // WHY: RoomTypes uses LEFT JOIN since it is a small lookup table — single hash join pass
-  async getPendingBookings() {
+  async get_pending_bookings() {
     const [result] = await sequelize.query(
       `SELECT
          b.booking_id,
@@ -124,7 +124,7 @@ class BookService {
   // WHY: INNER JOINs on Rooms + TimeSlots instead of correlated SELECT subqueries
   //      — joins are index seeks on PKs, correlated subqueries re-execute per row
   // WHY: LEFT JOIN Users for Admin reviewer since reviewed_by may be NULL
-  async approveOrRejectBooking(booking_id, action) {
+  async approve_or_reject_booking(booking_id, action) {
     if (!["Approved", "Rejected"].includes(action)) {
       return { success: false, message: "Invalid action. Use 'Approved' or 'Rejected'." };
     }
@@ -181,7 +181,7 @@ class BookService {
   // WHY: LEFT JOIN RoomTypes — small lookup, single pass
   // WHY: LEFT JOIN Users for reviewer — nullable, filter pushed into ON clause (not WHERE)
   //      so it stays an outer join and does not accidentally filter out unreviewed bookings
-  async getUserBookings(user_id) {
+  async get_user_bookings(user_id) {
     const [result] = await sequelize.query(
       `SELECT
          b.booking_id,
@@ -216,7 +216,7 @@ class BookService {
   // 6. Cancel a pending booking
   // WHY: INNER JOIN on Rooms + TimeSlots to get display fields in same round trip
   // WHY: ownership + status validation done in JS after single DB fetch (no extra queries)
-  async cancelBooking(booking_id, user_id) {
+  async cancel_booking(booking_id, user_id) {
     const [booking] = await sequelize.query(
       `SELECT
          b.booking_id,
