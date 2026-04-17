@@ -1,0 +1,141 @@
+Project: Campus Resource Allocation System
+
+Tech Stack:
+- Backend: Node.js + Express (REST API)
+- Database: MS SQL Server
+- Frontend: React
+
+Architecture:
+  Route → Controller → Service → Repository → Database
+
+Schema (Final - Locked):
+Tables:
+1. Departments        (department_id, name)
+2. Teachers           (teacher_id, name, department_id, email)
+3. Students           (student_id PK, roll_number UNIQUE, name, batch_year, 
+                        section, department_id, enrollment_status, email)
+4. Rooms              (room_id, room_number, building, floor, capacity, room_type)
+5. Courses            (course_code PK, name, credit_hours, department_id, 
+                        course_type, semester, teacher_id)
+6. TimeSlots          (slot_id, department_id, semester, course_code, 
+                        day, start_time, end_time)
+                      → one course with multiple days = multiple rows
+7. Schedules          (schedule_id, course_code, room_id, teacher_id, 
+                        slot_id, section, batch_year, department_id)
+8. Bookings           (booking_id, room_id, teacher_id, slot_id, 
+                        booking_date, purpose, booked_by, status)
+9. Users              (user_id, email, password_hash, role, reference_id)
+                      → role: Admin/Teacher/Student/TA
+                      → reference_id validated by trigger against correct table
+10. LoginSessions     (session_id, user_id, token, login_time, expires_at, is_active)
+11. TAs               (ta_id, roll_number, name, email, department_id, teacher_id)
+                      → teacher_id links which teacher this TA belongs to
+
+Triggers:
+- TR_Users_ValidateReferenceId: ensures reference_id exists in correct role table
+- TR_Students_AutoAssignSection: auto-assigns section (24A, 24B...) on insert, max 20 per section
+
+Timetable Flow:
+- University emails an XLS timetable
+- Admin uploads XLS to the system
+- Backend sends XLS content to LLM
+- LLM returns structured JSON (slots + schedules)
+- Backend validates and inserts into TimeSlots → Schedules
+- No auto-generation stored procedure (LLM replaces it entirely)
+
+Features to Build:
+- Auth: login/logout with JWT (role-based)
+- Student: view their timetable
+- Teacher: view schedule, request room booking
+- Admin: upload XLS, approve/reject bookings, manage users
+- TA: limited access (TBD)
+- Room booking with approval workflow
+
+Current Progress:
+- Schema finalized and successfully created in MSSQL
+- Both triggers created and working
+- Backend folder structure created (controllers, services, routes, models)
+
+Pending:
+- Implement Express server + MSSQL connection
+- Build all REST APIs
+- Role-based access control middleware
+- XLS upload → LLM parse → DB insert pipeline
+- React frontend integration
+
+Instructions for Claude:
+- Clean, production-level code only
+- Express best practices, REST API design
+- Short and practical explanations
+- No unnecessary complexity
+- When asked for code, give the full working implementationProject: Campus Resource Allocation System
+
+Tech Stack:
+- Backend: Node.js + Express (REST API)
+- Database: MS SQL Server
+- Frontend: React
+
+Architecture:
+  Route → Controller → Service → Repository → Database
+
+Schema (Final - Locked):
+Tables:
+1. Departments        (department_id, name)
+2. Teachers           (teacher_id, name, department_id, email)
+3. Students           (student_id PK, roll_number UNIQUE, name, batch_year, 
+                        section, department_id, enrollment_status, email)
+4. Rooms              (room_id, room_number, building, floor, capacity, room_type)
+5. Courses            (course_code PK, name, credit_hours, department_id, 
+                        course_type, semester, teacher_id)
+6. TimeSlots          (slot_id, department_id, semester, course_code, 
+                        day, start_time, end_time)
+                      → one course with multiple days = multiple rows
+7. Schedules          (schedule_id, course_code, room_id, teacher_id, 
+                        slot_id, section, batch_year, department_id)
+8. Bookings           (booking_id, room_id, teacher_id, slot_id, 
+                        booking_date, purpose, booked_by, status)
+9. Users              (user_id, email, password_hash, role, reference_id)
+                      → role: Admin/Teacher/Student/TA
+                      → reference_id validated by trigger against correct table
+10. LoginSessions     (session_id, user_id, token, login_time, expires_at, is_active)
+11. TAs               (ta_id, roll_number, name, email, department_id, teacher_id)
+                      → teacher_id links which teacher this TA belongs to
+
+Triggers:
+- TR_Users_ValidateReferenceId: ensures reference_id exists in correct role table
+- TR_Students_AutoAssignSection: auto-assigns section (24A, 24B...) on insert, max 20 per section
+
+Timetable Flow:
+- University emails an XLS timetable
+- Admin uploads XLS to the system
+- Backend sends XLS content to LLM
+- LLM returns structured JSON (slots + schedules)
+- Backend validates and inserts into TimeSlots → Schedules
+- No auto-generation stored procedure (LLM replaces it entirely)
+
+Features to Build:
+- Auth: login/logout with JWT (role-based)
+- Student: view their timetable
+- Teacher: view schedule, request room booking
+- Admin: upload XLS, approve/reject bookings, manage users
+- TA: limited access (TBD)
+- Room booking with approval workflow
+
+Current Progress:
+- Schema finalized and successfully created in MSSQL
+- Both triggers created and working
+- Backend folder structure created (controllers, services, routes, models)
+
+Pending:
+- Implement Express server + MSSQL connection
+- Build all REST APIs
+- Role-based access control middleware
+- XLS upload → LLM parse → DB insert pipeline
+- React frontend integration
+
+Instructions for Claude:
+- Clean, production-level code only
+- Express best practices, REST API design
+- Short and practical explanations
+- No unnecessary complexity
+- When asked for code, give the full working implementation
