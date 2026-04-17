@@ -270,61 +270,64 @@ GO
 -- ============================================================
 -- TRIGGER: Auto-assign section on student enrollment
 -- ============================================================
-CREATE TRIGGER TR_Students_AutoAssignSection
-ON Students
-INSTEAD OF INSERT
-AS
-BEGIN
-    SET NOCOUNT ON;
+-- CREATE TRIGGER TR_Students_AutoAssignSection
+-- ON Students
+-- INSTEAD OF INSERT
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
 
-    DECLARE @roll_number       VARCHAR(20);
-    DECLARE @name              VARCHAR(100);
-    DECLARE @batch_year        SMALLINT;
-    DECLARE @department_id     INT;
-    DECLARE @enrollment_status VARCHAR(20);
-    DECLARE @email             VARCHAR(100);
+--     DECLARE @roll_number       VARCHAR(20);
+--     DECLARE @name              VARCHAR(100);
+--     DECLARE @batch_year        SMALLINT;
+--     DECLARE @department_id     INT;
+--     DECLARE @enrollment_status VARCHAR(20);
+--     DECLARE @email             VARCHAR(100);
 
-    SELECT
-        @roll_number       = roll_number,
-        @name              = name,
-        @batch_year        = batch_year,
-        @department_id     = department_id,
-        @enrollment_status = enrollment_status,
-        @email             = email
-    FROM inserted;
+--     SELECT
+--         @roll_number       = roll_number,
+--         @name              = name,
+--         @batch_year        = batch_year,
+--         @department_id     = department_id,
+--         @enrollment_status = enrollment_status,
+--         @email             = email
+--     FROM inserted;
 
-    DECLARE @letter  INT  = 65;
-    DECLARE @section CHAR(2);
-    DECLARE @count   INT;
-    DECLARE @max     INT  = 20;
-    DECLARE @found   BIT  = 0;
+--     DECLARE @letter  INT  = 65;
+--     DECLARE @section CHAR(2);
+--     DECLARE @count   INT;
+--     DECLARE @max     INT  = 20;
+--     DECLARE @found   BIT  = 0;
 
-    WHILE @letter <= 90
-    BEGIN
-        SET @section = CAST(@batch_year % 100 AS VARCHAR) + CHAR(@letter);
+--     WHILE @letter <= 90
+--     BEGIN
+--         SET @section = CAST(@batch_year % 100 AS VARCHAR) + CHAR(@letter);
 
-        SELECT @count = COUNT(*)
-        FROM Students
-        WHERE batch_year      = @batch_year
-          AND section         = @section
-          AND department_id   = @department_id
-          AND enrollment_status = 'Active';
+--         SELECT @count = COUNT(*)
+--         FROM Students
+--         WHERE batch_year      = @batch_year
+--           AND section         = @section
+--           AND department_id   = @department_id
+--           AND enrollment_status = 'Active';
 
-        IF @count < @max
-        BEGIN
-            SET @found = 1;
-            BREAK;
-        END
-        SET @letter = @letter + 1;
-    END
+--         IF @count < @max
+--         BEGIN
+--             SET @found = 1;
+--             BREAK;
+--         END
+--         SET @letter = @letter + 1;
+--     END
 
-    IF @found = 0
-    BEGIN
-        RAISERROR('All sections are full for this batch and department.', 16, 1);
-        RETURN;
-    END
+--     IF @found = 0
+--     BEGIN
+--         RAISERROR('All sections are full for this batch and department.', 16, 1);
+--         RETURN;
+--     END
 
-    INSERT INTO Students (roll_number, name, batch_year, section, department_id, enrollment_status, email)
-    VALUES (@roll_number, @name, @batch_year, @section, @department_id, @enrollment_status, @email);
-END;
+--     INSERT INTO Students (roll_number, name, batch_year, section, department_id, enrollment_status, email)
+--     VALUES (@roll_number, @name, @batch_year, @section, @department_id, @enrollment_status, @email);
+-- END;
 GO
+ALTER TABLE Rooms ALTER COLUMN room_number VARCHAR(20) NOT NULL;
+ALTER TABLE Students ALTER COLUMN section VARCHAR(25) NOT NULL;
+DROP TRIGGER TR_Students_AutoAssignSection;
