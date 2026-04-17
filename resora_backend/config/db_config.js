@@ -1,5 +1,6 @@
 const { Sequelize } = require("sequelize");
 require("dotenv").config({ path: require("path").join(__dirname, "../.env") });
+
 const sequelize = new Sequelize(
   "Resora",      // database
   "sa",          // user
@@ -18,11 +19,6 @@ const sequelize = new Sequelize(
   }
 );
 
-sequelize.authenticate()
-  .then(() => console.log("✅ Connected to SQL Server"))
-  .catch(err => {
-    console.error("❌ Connection failed:", err.message);
-    process.exit(1);
-  });
+// Remove the authenticate call from here - let server.js handle it
 
-module.exports = { sequelize };
+module.exports = sequelize;
