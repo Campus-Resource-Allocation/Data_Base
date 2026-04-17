@@ -1,8 +1,8 @@
-const adminService = require("../services/admin.service");
+const adminService = require("../services/admin_service");
 
 exports.createAdmin = async (req, res) => {
   try {
-    const result = await adminService.createAdmin(req.body);
+    const result = await admin_service.createAdmin(req.body);
 
     res.status(201).json(result);
 
