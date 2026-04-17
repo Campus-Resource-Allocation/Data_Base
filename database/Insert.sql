@@ -455,3 +455,11 @@ INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_s
 INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-003','Omar Hussain',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','omar.hussain58@nu.edu.pk');
 INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-004','Maryam Chaudhry',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','maryam.chaudhry59@nu.edu.pk');
 INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-005','Ali Khan',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ali.khan60@nu.edu.pk');
+INSERT INTO Users (name, email, password_hash, role, reference_id)
+VALUES (
+  'Subhan Noor',
+  'msubhannoor06@gmail.com',
+  'Subhan@06',  -- later hash this
+  'Admin',
+  NULL
+);

@@ -188,7 +188,7 @@ CREATE TABLE Users (
     email         VARCHAR(100)               NOT NULL,
     password_hash VARCHAR(255)               NOT NULL,
     role          VARCHAR(10)                NOT NULL,
-    reference_id  INT                        NOT NULL,
+    reference_id  INT                       NOT NULL,
 
     CONSTRAINT PK_Users       PRIMARY KEY (user_id),
     CONSTRAINT UQ_Users_Email UNIQUE      (email),
@@ -242,95 +242,48 @@ GO
 -- ============================================================
 -- TRIGGER: Validate Users.reference_id against role table
 -- ============================================================
-CREATE TRIGGER TR_Users_ValidateReferenceId
+GO
+CREATE  TRIGGER TR_Users_ValidateReferenceId
 ON Users
 AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
+
     IF EXISTS (
         SELECT 1 FROM inserted i
         WHERE
-            (i.role IN ('Admin','Teacher') AND NOT EXISTS (
-                SELECT 1 FROM Teachers WHERE teacher_id = i.reference_id))
+            -- Teacher
+            (i.role = 'Teacher' AND NOT EXISTS (
+                SELECT 1 FROM Teachers WHERE teacher_id = i.reference_id
+            ))
+
             OR
+
+            -- Student
             (i.role = 'Student' AND NOT EXISTS (
-                SELECT 1 FROM Students WHERE student_id = i.reference_id))
+                SELECT 1 FROM Students WHERE student_id = i.reference_id
+            ))
+
             OR
+
+            -- TA
             (i.role = 'TA' AND NOT EXISTS (
-                SELECT 1 FROM TAs WHERE ta_id = i.reference_id))
+                SELECT 1 FROM TAs WHERE ta_id = i.reference_id
+            ))
+
+            OR
+
+            -- Non-admin must have reference_id
+            (i.role <> 'Admin' AND i.reference_id IS NULL)
     )
     BEGIN
-        RAISERROR('reference_id does not match any record in the role table.', 16, 1);
+        RAISERROR('Invalid reference_id for the given role.', 16, 1);
         ROLLBACK TRANSACTION;
     END
 END;
 GO
-
--- ============================================================
--- TRIGGER: Auto-assign section on student enrollment
--- ============================================================
--- Step 1: Trigger recreate
-CREATE TRIGGER TR_Students_AutoAssignSection
-ON Students
-INSTEAD OF INSERT
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    DECLARE @roll_number       VARCHAR(20);
-    DECLARE @name              VARCHAR(100);
-    DECLARE @batch_year        SMALLINT;
-    DECLARE @department_id     INT;
-    DECLARE @enrollment_status VARCHAR(20);
-    DECLARE @email             VARCHAR(100);
-
-    DECLARE cur CURSOR FOR
-        SELECT roll_number, name, batch_year, department_id, enrollment_status, email
-        FROM inserted;
-
-    OPEN cur;
-    FETCH NEXT FROM cur INTO @roll_number, @name, @batch_year, @department_id, @enrollment_status, @email;
-
-    WHILE @@FETCH_STATUS = 0
-    BEGIN
-        DECLARE @letter  INT      = 65;
-        DECLARE @section VARCHAR(25);   -- ✓ fixed
-        DECLARE @count   INT;
-        DECLARE @found   BIT      = 0;
-
-        WHILE @letter <= 90
-        BEGIN
-            SET @section = CAST(@batch_year % 100 AS VARCHAR) + CHAR(@letter);
-
-            SELECT @count = COUNT(*)
-            FROM Students
-            WHERE batch_year        = @batch_year
-              AND section           = @section
-              AND department_id     = @department_id
-              AND enrollment_status = 'Active';
-
-            IF @count < 20
-            BEGIN
-                SET @found = 1;
-                BREAK;
-            END
-            SET @letter = @letter + 1;
-        END
-
-        IF @found = 0
-        BEGIN
-            RAISERROR('All sections full.', 16, 1);
-            CLOSE cur; DEALLOCATE cur; RETURN;
-        END
-
-        INSERT INTO Students (roll_number, name, batch_year, section, department_id, enrollment_status, email)
-        VALUES (@roll_number, @name, @batch_year, @section, @department_id, @enrollment_status, @email);
-
-        FETCH NEXT FROM cur INTO @roll_number, @name, @batch_year, @department_id, @enrollment_status, @email;
-    END
-
-    CLOSE cur;
-    DEALLOCATE cur;
-END;
 GO
+ALTER TABLE Users
+ALTER COLUMN reference_id INT NULL;
+DROP TRIGGER TR_Users_ValidateReferenceId
