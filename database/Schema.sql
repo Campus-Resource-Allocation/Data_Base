@@ -283,7 +283,4 @@ BEGIN
     END
 END;
 GO
-GO
-ALTER TABLE Users
-ALTER COLUMN reference_id INT NULL;
-DROP TRIGGER TR_Users_ValidateReferenceId
+
