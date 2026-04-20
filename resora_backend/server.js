@@ -15,11 +15,19 @@ app.get('/', (req, res) => {
 
 // ---------------- ROUTES ----------------
 
-// ✅ Main Schedule Module
+// ✅ Schedule Module
 const schedule_routes = require('./src/routes/schedule_routes');
 app.use('/schedule', schedule_routes);
 
-// ---------------- ERROR HANDLER (OPTIONAL BUT GOOD) ----------------
+// ✅ Timetable Upload (ADD THIS)
+const timetable_routes = require('./src/routes/timetable_routes');
+app.use('/timetable', timetable_routes);
+
+// (OPTIONAL - future)
+// const auth_routes = require('./src/routes/auth_routes');
+// app.use('/auth', auth_routes);
+
+// ---------------- ERROR HANDLER ----------------
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ error: 'Something went wrong!' });

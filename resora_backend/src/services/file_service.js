@@ -1,7 +1,7 @@
 const fs = require('fs').promises;
 const path = require('path');
+const XLSX = require('xlsx');
 
-// Simple CSV parser (still basic but safer)
 function parse_csv(text) {
   const lines = text.trim().split('\n').filter(Boolean);
 
@@ -33,8 +33,27 @@ function parse_json(text) {
   }
 }
 
+async function parse_excel(file_path) {
+  const workbook = XLSX.readFile(file_path);
+  const sheet_name = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheet_name];
+  
+  const json_data = XLSX.utils.sheet_to_json(sheet, { defval: null });
+  
+  if (!json_data || json_data.length === 0) {
+    throw new Error('Excel file is empty');
+  }
+  
+  return json_data;
+}
+
 async function read_file(file_path) {
   const ext = path.extname(file_path).toLowerCase();
+
+  if (ext === '.xlsx' || ext === '.xls') {
+    return parse_excel(file_path);
+  }
+
   const text = await fs.readFile(file_path, 'utf-8');
 
   if (!text.trim()) {
@@ -71,5 +90,6 @@ function from_body(body) {
 
 module.exports = {
   read_file,
-  from_body
+  from_body,
+  parse_excel
 };

@@ -4,6 +4,7 @@ const sequelize = require('../../config/db_config');
 async function getPool() {
   return sequelize.connectionManager.getConnection();
 }
+
 const BASE_QUERY = `
   SELECT
     s.schedule_id,
@@ -30,6 +31,7 @@ const BASE_QUERY = `
   JOIN Teachers  te ON te.teacher_id = s.teacher_id
   JOIN TimeSlots t  ON t.slot_id     = s.slot_id
 `;
+
 async function clear_old_data() {
   const pool = await getPool();
 
@@ -43,68 +45,149 @@ async function clear_old_data() {
     DELETE FROM Departments;
     DELETE FROM TAs;
   `);
-}
-// ---------------- INSERT ----------------
-
-async function insert_timeslot(req, timeslot) {
-  req.input('ts_department_id', sql.Int, timeslot.department_id);
-  req.input('ts_semester', sql.Int, timeslot.semester);
-  req.input('ts_course_code', sql.VarChar(20), timeslot.course_code);
-  req.input('ts_day', sql.VarChar(10), timeslot.day);
-  req.input('ts_start_time', sql.Time, timeslot.start_time);
-  req.input('ts_end_time', sql.Time, timeslot.end_time);
-
-  const result = await req.query(`
-    INSERT INTO TimeSlots (department_id, semester, course_code, day, start_time, end_time)
-    OUTPUT INSERTED.slot_id
-    VALUES (@ts_department_id, @ts_semester, @ts_course_code, @ts_day, @ts_start_time, @ts_end_time)
-  `);
-
-  return result.recordset[0].slot_id;
+  
+  console.log("Old data cleared ✅");
 }
 
-async function insert_schedule(req, schedule, slot_id) {
-  req.input('sc_course_code', sql.VarChar(20), schedule.course_code);
-  req.input('sc_room_id', sql.Int, schedule.room_id);
-  req.input('sc_teacher_id', sql.Int, schedule.teacher_id);
-  req.input('sc_slot_id', sql.Int, slot_id);
-  req.input('sc_section', sql.VarChar(5), schedule.section);
-  req.input('sc_batch_year', sql.SmallInt, schedule.batch_year);
-  req.input('sc_department_id', sql.Int, schedule.department_id);
-
-  const result = await req.query(`
-    INSERT INTO Schedules (course_code, room_id, teacher_id, slot_id, section, batch_year, department_id)
-    OUTPUT INSERTED.schedule_id
-    VALUES (@sc_course_code, @sc_room_id, @sc_teacher_id, @sc_slot_id, @sc_section, @sc_batch_year, @sc_department_id)
-  `);
-
-  return result.recordset[0].schedule_id;
-}
-
-async function insert_all(pairs) {
+async function insert_all(structured_data) {
   const pool = await getPool();
   const transaction = new sql.Transaction(pool);
-  const results = [];
 
   await transaction.begin();
 
   try {
-    for (const { timeslot, schedule } of pairs) {
+    await clear_old_data();
 
-      const req1 = new sql.Request(transaction);
-      const slot_id = await insert_timeslot(req1, timeslot);
+    const dept_map = new Map();
+    const teacher_map = new Map();
+    const room_map = new Map();
 
-      const req2 = new sql.Request(transaction);
-      const sched_id = await insert_schedule(req2, schedule, slot_id);
+    // 1. INSERT DEPARTMENTS
+    for (const dept of structured_data.departments) {
+      const req = new sql.Request(transaction);
+      req.input('name', sql.VarChar(100), dept.name);
 
-      results.push({ schedule_id: sched_id, slot_id });
+      const result = await req.query(`
+        INSERT INTO Departments (name)
+        OUTPUT INSERTED.department_id
+        VALUES (@name)
+      `);
+
+      dept_map.set(dept.name, result.recordset[0].department_id);
     }
+    console.log(`Inserted ${dept_map.size} departments ✅`);
+
+    // 2. INSERT TEACHERS
+    for (const teacher of structured_data.teachers) {
+      const req = new sql.Request(transaction);
+      req.input('name', sql.VarChar(100), teacher.name);
+      req.input('email', sql.VarChar(100), teacher.email);
+      req.input('department_id', sql.Int, dept_map.get(teacher.department_name));
+
+      const result = await req.query(`
+        INSERT INTO Teachers (name, email, department_id)
+        OUTPUT INSERTED.teacher_id
+        VALUES (@name, @email, @department_id)
+      `);
+
+      teacher_map.set(teacher.name, result.recordset[0].teacher_id);
+    }
+    console.log(`Inserted ${teacher_map.size} teachers ✅`);
+
+    // 3. INSERT ROOMS
+    for (const room of structured_data.rooms) {
+      const req = new sql.Request(transaction);
+      req.input('room_number', sql.VarChar(3), room.room_number);
+      req.input('building', sql.VarChar(100), room.building);
+      req.input('floor', sql.Int, room.floor);
+      req.input('capacity', sql.Int, room.capacity);
+      req.input('room_type', sql.VarChar(20), room.room_type);
+
+      const result = await req.query(`
+        INSERT INTO Rooms (room_number, building, floor, capacity, room_type)
+        OUTPUT INSERTED.room_id
+        VALUES (@room_number, @building, @floor, @capacity, @room_type)
+      `);
+
+      room_map.set(room.room_number, result.recordset[0].room_id);
+    }
+    console.log(`Inserted ${room_map.size} rooms ✅`);
+
+    // 4. INSERT COURSES
+    for (const course of structured_data.courses) {
+      const req = new sql.Request(transaction);
+      req.input('course_code', sql.VarChar(20), course.course_code);
+      req.input('name', sql.VarChar(100), course.name);
+      req.input('credit_hours', sql.Int, course.credit_hours);
+      req.input('course_type', sql.VarChar(10), course.course_type);
+      req.input('semester', sql.Int, course.semester);
+      req.input('department_id', sql.Int, dept_map.get(course.department_name));
+      req.input('teacher_id', sql.Int, teacher_map.get(course.teacher_name));
+
+      await req.query(`
+        INSERT INTO Courses (course_code, name, credit_hours, course_type, semester, department_id, teacher_id)
+        VALUES (@course_code, @name, @credit_hours, @course_type, @semester, @department_id, @teacher_id)
+      `);
+    }
+    console.log(`Inserted ${structured_data.courses.length} courses ✅`);
+
+    // 5. INSERT TIMESLOTS + SCHEDULES
+    let schedule_count = 0;
+    for (const sched of structured_data.schedules) {
+      const dept_id = dept_map.get(sched.department_name);
+      const teacher_id = teacher_map.get(sched.teacher_name);
+      const room_id = room_map.get(sched.room_number);
+
+      // Insert TimeSlot
+      const ts_req = new sql.Request(transaction);
+      ts_req.input('department_id', sql.Int, dept_id);
+      ts_req.input('semester', sql.Int, sched.semester);
+      ts_req.input('course_code', sql.VarChar(20), sched.course_code);
+      ts_req.input('day', sql.VarChar(10), sched.day);
+      ts_req.input('start_time', sql.Time, sched.start_time);
+      ts_req.input('end_time', sql.Time, sched.end_time);
+
+      const ts_result = await ts_req.query(`
+        INSERT INTO TimeSlots (department_id, semester, course_code, day, start_time, end_time)
+        OUTPUT INSERTED.slot_id
+        VALUES (@department_id, @semester, @course_code, @day, @start_time, @end_time)
+      `);
+
+      const slot_id = ts_result.recordset[0].slot_id;
+
+      // Insert Schedule
+      const sc_req = new sql.Request(transaction);
+      sc_req.input('course_code', sql.VarChar(20), sched.course_code);
+      sc_req.input('room_id', sql.Int, room_id);
+      sc_req.input('teacher_id', sql.Int, teacher_id);
+      sc_req.input('slot_id', sql.Int, slot_id);
+      sc_req.input('section', sql.VarChar(5), sched.section);
+      sc_req.input('batch_year', sql.SmallInt, sched.batch_year);
+      sc_req.input('department_id', sql.Int, dept_id);
+
+      await sc_req.query(`
+        INSERT INTO Schedules (course_code, room_id, teacher_id, slot_id, section, batch_year, department_id)
+        VALUES (@course_code, @room_id, @teacher_id, @slot_id, @section, @batch_year, @department_id)
+      `);
+
+      schedule_count++;
+    }
+    console.log(`Inserted ${schedule_count} schedules ✅`);
 
     await transaction.commit();
-    return results;
+    console.log("Transaction committed ✅");
+
+    return {
+      departments: dept_map.size,
+      teachers: teacher_map.size,
+      rooms: room_map.size,
+      courses: structured_data.courses.length,
+      schedules: schedule_count
+    };
 
   } catch (err) {
     await transaction.rollback();
+    console.error("Insert failed, rolled back ❌", err.message);
     throw err;
   }
 }
