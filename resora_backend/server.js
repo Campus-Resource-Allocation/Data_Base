@@ -1,9 +1,7 @@
 const express = require('express');
-require('dotenv').config({ 
-    path: '/home/subhan/All/FAST/4th_semes/Projects/DB_project/Backend/resora_backend/.env' 
-});
+require('dotenv').config();
 
-const sequelize = require("./config/db_config");
+const sequelize = require('./config/db_config');
 
 const app = express();
 
@@ -11,26 +9,27 @@ const app = express();
 app.use(express.json());
 
 // ---------------- ROOT ----------------
-app.get("/", (req, res) => {
-  res.send("API running 🚀");
+app.get('/', (req, res) => {
+  res.send('API running 🚀');
 });
 
 // ---------------- ROUTES ----------------
 
-// Admin routes
-const admin_routes = require("./src/routes/admin_routes");
-app.use("/admins", admin_routes);
+// ✅ Main Schedule Module
+const schedule_routes = require('./src/routes/schedule_routes');
+app.use('/schedule', schedule_routes);
 
-// Schedule routes (MAIN MODULE)
-const schedule_routes = require("./src/routes/schedule_routes");
-app.use("/schedule", schedule_routes);
+// ---------------- ERROR HANDLER (OPTIONAL BUT GOOD) ----------------
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Something went wrong!' });
+});
 
 // ---------------- SERVER START ----------------
-
 const startServer = async () => {
   try {
     await sequelize.authenticate();
-    console.log("DB Connected ✅");
+    console.log('DB Connected ✅');
 
     const PORT = process.env.PORT || 3000;
 
@@ -39,7 +38,7 @@ const startServer = async () => {
     });
 
   } catch (err) {
-    console.error("DB Connection Failed ❌:", err.message);
+    console.error('DB Connection Failed ❌:', err.message);
     process.exit(1);
   }
 };

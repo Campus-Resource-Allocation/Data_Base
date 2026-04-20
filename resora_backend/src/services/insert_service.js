@@ -1,6 +1,9 @@
 const sql = require('mssql');
-const { getPool } = require('../db');
+const sequelize = require('../../config/db_config');
 
+async function getPool() {
+  return sequelize.connectionManager.getConnection();
+}
 const BASE_QUERY = `
   SELECT
     s.schedule_id,
