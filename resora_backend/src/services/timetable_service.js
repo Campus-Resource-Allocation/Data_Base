@@ -12,13 +12,21 @@ exports.process = async (filePath) => {
     const structuredData = await llm_service.generate(rawData);
     console.log("✅ LLM cleaned & structured data");
 
-    // 3️⃣ Insert into DB
-    const stats = await insert_service.insert_all(structuredData);
-    console.log("✅ Inserted into DB");
+    // 3️⃣ Insert into DB (commented for debugging)
+    // const stats = await insert_service.insert_all(structuredData);
+    // console.log("✅ Inserted into DB");
 
+    // Return summary for debugging
     return {
-      message: "Timetable uploaded successfully",
-      stats
+      message: "Timetable processed successfully",
+      summary: {
+        departments: structuredData.departments.length,
+        teachers: structuredData.teachers.length,
+        courses: structuredData.courses.length,
+        rooms: structuredData.rooms.length,
+        schedules: structuredData.schedules.length
+      },
+      data: structuredData // Include full data for debugging
     };
 
   } catch (err) {
