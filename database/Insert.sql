@@ -463,3 +463,8 @@ VALUES (
   'Admin',
   NULL
 );
+INSERT INTO Departments (name) VALUES ('Computer Science');
+INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email, semester)
+VALUES ('24L-0608', 'John Doe', 2024, 
+        (SELECT department_id FROM Departments WHERE name = 'Computer Science'), 
+        'Active', 'john.doe@example.com', 4);

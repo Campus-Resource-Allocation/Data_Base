@@ -11,7 +11,9 @@ async function insert_schedule(req, res) {
     });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 }
 
@@ -19,18 +21,27 @@ async function insert_schedule(req, res) {
 async function get_student_schedule(req, res) {
   try {
     const id = parseInt(req.params.id);
-    if (isNaN(id)) return res.status(400).json({ error: "Invalid ID" });
+
+    if (isNaN(id)) {
+      return res.status(400).json({
+        error: "Invalid ID"
+      });
+    }
 
     const data = await svc.get_student_schedule(id);
 
     if (!data) {
-      return res.status(404).json({ error: 'Student not found' });
+      return res.status(404).json({
+        error: "Student not found"
+      });
     }
 
     res.json(data);
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 }
 
@@ -38,13 +49,20 @@ async function get_student_schedule(req, res) {
 async function get_teacher_schedule(req, res) {
   try {
     const id = parseInt(req.params.id);
-    if (isNaN(id)) return res.status(400).json({ error: "Invalid ID" });
+
+    if (isNaN(id)) {
+      return res.status(400).json({
+        error: "Invalid ID"
+      });
+    }
 
     const data = await svc.get_teacher_schedule(id);
     res.json(data);
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 }
 
@@ -52,13 +70,20 @@ async function get_teacher_schedule(req, res) {
 async function get_room_schedule(req, res) {
   try {
     const id = parseInt(req.params.id);
-    if (isNaN(id)) return res.status(400).json({ error: "Invalid ID" });
+
+    if (isNaN(id)) {
+      return res.status(400).json({
+        error: "Invalid ID"
+      });
+    }
 
     const data = await svc.get_room_schedule(id);
     res.json(data);
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 }
 
@@ -69,7 +94,26 @@ async function class_locator(req, res) {
     res.json(data);
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
+  }
+}
+
+// GET ALL TEACHERS
+async function get_all_teachers(req, res) {
+  try {
+    const teachers = await svc.get_all_teachers();
+
+    res.json({
+      success: true,
+      data: teachers
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      error: err.message
+    });
   }
 }
 
@@ -78,5 +122,6 @@ module.exports = {
   get_student_schedule,
   get_teacher_schedule,
   get_room_schedule,
-  class_locator
+  class_locator,
+  get_all_teachers
 };

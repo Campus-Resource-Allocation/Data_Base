@@ -1,3 +1,4 @@
+USE [Resora]
 -- ============================================================
 -- 1. DEPARTMENTS
 -- ============================================================
@@ -284,3 +285,98 @@ BEGIN
 END;
 GO
 
+CREATE TRIGGER TR_Students_AutoSection
+ON Students
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO Students (
+        roll_number,
+        name,
+        batch_year,
+        semester,
+        section,
+        department_id,
+        enrollment_status,
+        email
+    )
+    SELECT
+        i.roll_number,
+        i.name,
+        i.batch_year,
+        i.semester,  -- ab tumhari passed value use hogi
+
+        -- section calculation (semester-wise)
+        CAST(i.semester AS VARCHAR(1))
+        +
+        CHAR(
+            65 +
+            (
+                (
+                    SELECT COUNT(*)
+                    FROM Students s
+                    WHERE s.batch_year = i.batch_year
+                      AND s.department_id = i.department_id
+                      AND s.semester = i.semester
+                ) / 20
+            )
+        ) AS section,
+
+        i.department_id,
+        ISNULL(i.enrollment_status, 'Active'),
+        i.email
+
+    FROM inserted i;
+END;
+GO
+ALTER TABLE Students
+ADD semester INT NULL;
+GO
+DROP TRIGGER IF EXISTS TR_Students_AutoSection;
+GO
+ -- Clear existing data to avoid conflicts with new trigger logic
+ALTER TABLE Rooms
+ALTER COLUMN room_number VARCHAR(100);
+ALTER TABLE Schedules
+ALTER COLUMN section VARCHAR(50);
+ALTER TABLE Departments
+ALTER COLUMN name VARCHAR(100);
+
+ALTER TABLE Teachers
+ALTER COLUMN name VARCHAR(150);
+
+ALTER TABLE Courses
+ALTER COLUMN name VARCHAR(200);
+
+ALTER TABLE Rooms
+ALTER COLUMN room_number VARCHAR(100);
+ALTER TABLE Schedules
+DROP CONSTRAINT UQ_Schedules_NoStudentConflict;
+ALTER TABLE Schedules
+ALTER COLUMN section VARCHAR(50);
+ALTER TABLE Schedules
+ADD CONSTRAINT UQ_Schedules_NoStudentConflict
+UNIQUE (
+    section,
+    batch_year,
+    slot_id
+);
+ALTER TABLE Courses
+ALTER COLUMN course_code VARCHAR(150);
+
+ALTER TABLE Courses
+ALTER COLUMN teacher_id INT NULL;
+
+ALTER TABLE Schedules
+ALTER COLUMN teacher_id INT NULL;
+
+
+ALTER TABLE Schedules
+DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
+
+
+CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
+ON Schedules (teacher_id, slot_id)
+WHERE teacher_id IS NOT NULL;
