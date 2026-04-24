@@ -19,13 +19,27 @@ app.get('/', (req, res) => {
 const schedule_routes = require('./src/routes/schedule_routes');
 app.use('/schedule', schedule_routes);
 
-// ✅ Timetable Upload (ADD THIS)
+// ✅ Timetable Upload
 const timetable_routes = require('./src/routes/timetable_routes');
 app.use('/timetable', timetable_routes);
 
-// (OPTIONAL - future)
-// const auth_routes = require('./src/routes/auth_routes');
-// app.use('/auth', auth_routes);
+// ✅ Auth Module
+const auth_routes = require('./src/routes/auth_routes');
+app.use('/auth', auth_routes);
+// =============================================
+// FILE: server.js
+// ADD THESE LINES
+// =============================================
+
+const admin_routes = require("./src/routes/admin_routes");
+
+app.use("/admin", admin_routes);
+//1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+const teacher_routes = require("./src/routes/teacher_routes");
+app.use("/teacher", teacher_routes);
+
+const ta_routes = require("./src/routes/ta_routes");
+app.use("/ta", ta_routes);
 
 // ---------------- ERROR HANDLER ----------------
 app.use((err, req, res, next) => {

@@ -1,470 +1,58 @@
--- ============================================================
--- NOTE: room_number column must be VARCHAR(20) not VARCHAR(3)
--- Run this first:
--- ALTER TABLE Rooms ALTER COLUMN room_number VARCHAR(20) NOT NULL;
--- ============================================================
+USE Resora;
+GO
 
--- DEPARTMENTS
-INSERT INTO Departments (name) VALUES ('Artificial Intelligence');
-INSERT INTO Departments (name) VALUES ('Computer Science');
-INSERT INTO Departments (name) VALUES ('Cyber Security');
-INSERT INTO Departments (name) VALUES ('Data Science');
-INSERT INTO Departments (name) VALUES ('Software Engineering');
+-- =========================================
+-- SAMPLE ACTIVE STUDENTS (20)
+-- =========================================
 
--- TEACHERS
-INSERT INTO Teachers (name, department_id, email) VALUES ('A Qadeer', (SELECT department_id FROM Departments WHERE name='Data Science'), 'a.qadeer@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('A Sattar', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'a.sattar@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aamir R', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aamir.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aamir W', (SELECT department_id FROM Departments WHERE name='Data Science'), 'aamir.w@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aasim Q', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aasim.q@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aatira A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aatira.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Abeeda A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'abeeda.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Abid S', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'abid.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Adnan F', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'adnan.f@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aftab A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aftab.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ahmad A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'ahmad.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ahmed R', (SELECT department_id FROM Departments WHERE name='Data Science'), 'ahmed.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Akhlaq A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'akhlaq.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aleena A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aleena.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ali M', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'ali.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Amir I', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'amir.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Amjad H', (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'amjad.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ammar H', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'ammar.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Amna L', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'amna.l@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Anosha K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'anosha.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ansa L', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'ansa.l@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aqsa K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'aqsa.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Arshad A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'arshad.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Arslan A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'arslan.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Asif G', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'asif.g@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Asma A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'asma.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ayesha A', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'ayesha.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ayesha N', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'ayesha.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Aziz R', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'aziz.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Bushra R', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'bushra.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Daniyal F', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'daniyal.f@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Danyal F', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'danyal.f@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Durraiz', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'durraiz@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Eesha M', (SELECT department_id FROM Departments WHERE name='Data Science'), 'eesha.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Faheem', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'faheem@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Faisal A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'faisal.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Falaknaz Z', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'falaknaz.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Farooq Ali', (SELECT department_id FROM Departments WHERE name='Data Science'), 'farooq.ali@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Farooq R', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'farooq.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Fatima K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'fatima.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('G. A. Farrukh', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'g..a..farrukh@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Hajra I', (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'hajra.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Hajra W', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'hajra.w@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Hamad Q', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'hamad.q@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Hina D', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'hina.d@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Hina I', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'hina.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Imran N', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'imran.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Ishaq R', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'ishaq.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Junaid H', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'junaid.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Kamran', (SELECT department_id FROM Departments WHERE name='Data Science'), 'kamran@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Kanwal S', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'kanwal.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Kashif Z', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'kashif.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Kulsoom', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'kulsoom@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Laila Y', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'laila.y@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Lehmia K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'lehmia.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('M Irfan', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'm.irfan@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('M Tahir', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'm.tahir@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Maham N', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'maham.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mahhek T', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'mahhek.t@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Maimoona A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'maimoona.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Maimoona Ak', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'maimoona.ak@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mamoona M', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'mamoona.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Marwa K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'marwa.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Maryam B', (SELECT department_id FROM Departments WHERE name='Data Science'), 'maryam.b@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Maryam S', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'maryam.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mazhar H', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'mazhar.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mehroze K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'mehroze.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Moiz A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'moiz.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Momna Z', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'momna.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mubashar B', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'mubashar.b@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Mubashar H', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'mubashar.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Muzamil H', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'muzamil.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Muzeefa A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'muzeefa.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Muznah S', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'muznah.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Namra A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'namra.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Nauman M', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'nauman.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Naveed', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'naveed@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Nokhaiz Z', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'nokhaiz.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Nosheen M', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'nosheen.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('QA Fatima', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'qa.fatima@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Qa Fatima', (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'qa.fatima@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Qaiser A', (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'qaiser.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Qurat Ul I', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'qurat.ul.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Rakhshan I', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'rakhshan.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Razi U', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'razi.u@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Razm Z', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'razm.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Rubab J', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'rubab.j@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Rushda M', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'rushda.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saadia R', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'saadia.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saba S', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'saba.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saeeda Z', (SELECT department_id FROM Departments WHERE name='Data Science'), 'saeeda.z@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saif I', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'saif.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saif T', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'saif.t@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saira K', (SELECT department_id FROM Departments WHERE name='Data Science'), 'saira.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sajid K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sajid.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Salman S', (SELECT department_id FROM Departments WHERE name='Data Science'), 'salman.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Saman S', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'saman.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Samin I', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'samin.i@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sana E', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sana.e@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sapna M', (SELECT department_id FROM Departments WHERE name='Data Science'), 'sapna.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sara K', (SELECT department_id FROM Departments WHERE name='Data Science'), 'sara.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sarah A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sarah.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sarah Ab', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sarah.ab@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sarah K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sarah.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Seemab A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'seemab.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Shahpara H', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'shahpara.h@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sobia T', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sobia.t@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sukhan A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'sukhan.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Sultan S', (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'sultan.s@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Tahir E', (SELECT department_id FROM Departments WHERE name='Data Science'), 'tahir.e@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('U Ammarah', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'u.ammarah@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Umer K', (SELECT department_id FROM Departments WHERE name='Data Science'), 'umer.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Usama A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'usama.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Usman A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'usman.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Usman Am', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'usman.am@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Uzair N', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'uzair.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Wafa B', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'wafa.b@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Waqar A', (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'waqar.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Waqar B', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'waqar.b@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Waqas A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'waqas.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Waqas M', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'waqas.m@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zakia A', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'zakia.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zakia N', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'zakia.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zareen A', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'zareen.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zeeshan K', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'zeeshan.k@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zeeshan N', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'zeeshan.n@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zeeshan R', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'zeeshan.r@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zeyad A', (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'zeyad.a@fast.edu.pk');
-INSERT INTO Teachers (name, department_id, email) VALUES ('Zia R', (SELECT department_id FROM Departments WHERE name='Computer Science'), 'zia.r@fast.edu.pk');
+INSERT INTO Students (
+    roll_number,
+    name,
+    batch_year,
+    department_id,
+    enrollment_status,
+    email,
+    semester
+)
+VALUES
+('24L-0601','Ali Raza',2024,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','24l0601@lhr.nu.edu.pk',2),
+('24L-0602','Ahmed Hassan',2024,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','24l0602@lhr.nu.edu.pk',2),
+('24L-0603','Fatima Khan',2024,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','24l0603@lhr.nu.edu.pk',2),
+('24L-0604','Ayesha Noor',2024,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','24l0604@lhr.nu.edu.pk',2),
+('24L-0605','Hamza Tariq',2024,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','24l0605@lhr.nu.edu.pk',2),
+('23L-1101','Huzaifa Khan',2023,(SELECT department_id FROM Departments WHERE name = 'BSE'),'Active','23l1101@lhr.nu.edu.pk',4),
+('23L-1102','Iqra Javed',2023,(SELECT department_id FROM Departments WHERE name = 'BSE'),'Active','23l1102@lhr.nu.edu.pk',4),
+('23L-1103','Abdullah Noor',2023,(SELECT department_id FROM Departments WHERE name = 'BSE'),'Active','23l1103@lhr.nu.edu.pk',4),
+('23L-1104','Noor Fatima',2023,(SELECT department_id FROM Departments WHERE name = 'BSE'),'Active','23l1104@lhr.nu.edu.pk',4),
+('23L-1105','Ayesha Siddiqui',2023,(SELECT department_id FROM Departments WHERE name = 'BSE'),'Active','23l1105@lhr.nu.edu.pk',4),
+('22L-2101','Rida Fatima',2022,(SELECT department_id FROM Departments WHERE name = 'BDS'),'Active','22l2101@lhr.nu.edu.pk',6),
+('22L-2102','Talha Raza',2022,(SELECT department_id FROM Departments WHERE name = 'BDS'),'Active','22l2102@lhr.nu.edu.pk',6),
+('22L-2103','Hira Malik',2022,(SELECT department_id FROM Departments WHERE name = 'BDS'),'Active','22l2103@lhr.nu.edu.pk',6),
+('22L-2104','Zain Ali',2022,(SELECT department_id FROM Departments WHERE name = 'BDS'),'Active','22l2104@lhr.nu.edu.pk',6),
+('22L-2105','Saif Ahmed',2022,(SELECT department_id FROM Departments WHERE name = 'BDS'),'Active','22l2105@lhr.nu.edu.pk',6),
+('21L-3001','Mustafa Ali',2021,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','21l3001@lhr.nu.edu.pk',8),
+('21L-3002','Sana Javed',2021,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','21l3002@lhr.nu.edu.pk',8),
+('21L-3003','Bilal Ahmed',2021,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','21l3003@lhr.nu.edu.pk',8),
+('21L-3004','Dua Khan',2021,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','21l3004@lhr.nu.edu.pk',8),
+('21L-3005','Areeba Shah',2021,(SELECT department_id FROM Departments WHERE name = 'BCS'),'Active','21l3005@lhr.nu.edu.pk',8);
 
--- ROOMS
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-1', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-13', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-14', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-2', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-3', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-4', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-5', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-6', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('C-7', 'C Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('D-2', 'D Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('D-5', 'D Block', 1, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Embedded Lab', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-1', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-2', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-3', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-4', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-5', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Eng Lab-6', 'English Block', 1, 30, 'English Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-201', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-202', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-203', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-204', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-205', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-206', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-207', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-208', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-209', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-210', 'F Block', 2, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-301', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-302', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-303', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-304', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-305', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-306', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-307', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-308', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-309', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-310', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-311', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('F-312', 'F Block', 3, 50, 'Class Room');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-1', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-13', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-14', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-15', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-16', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-17', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-18', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-2', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-3', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-4', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-6', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Lab-8', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Micro Lab', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('Physics Lab', 'Lab Block', 1, 30, 'Computer Lab');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('S. Hall', 'Main Block', 0, 150, 'Seminar Hall');
-INSERT INTO Rooms (room_number, building, floor, capacity, room_type) VALUES ('lab-17', 'Lab Block', 1, 30, 'Computer Lab');
 
--- COURSES
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSA8', 'ADB', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Ishaq R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEA8', 'ADB', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Ishaq R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSA4', 'AI', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Usman A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSA6', 'AI', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Rushda M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSA6', 'AI', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Hajra W'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEA6', 'AI', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Maham N'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAL4', 'AI Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAL6', 'AI Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSAL6', 'AI Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEAL6', 'AI Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSAA1', 'Adv Algo', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 1, (SELECT teacher_id FROM Teachers WHERE name='Aasim Q'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSAO1', 'Adv OS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 1, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSAS4', 'Adv Stats', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Ahmed R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAH6', 'Applied HCI', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Sukhan A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAM6', 'Applied ML', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Sarah Ab'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAM8', 'Applied ML', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Sajid K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSAP1', 'Applied Prog', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 1, (SELECT teacher_id FROM Teachers WHERE name='Aqsa K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSAR8', 'Auto Robots', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Mubashar B'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSB8', 'BA', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Moiz A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSB82', 'Blockchain', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Qaiser A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSB8', 'Brand', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSC8', 'CC', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Hamad Q'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEC6', 'CN', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Nauman M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSECL6', 'CN Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='Sarah Ab'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSC6', 'CV', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Asif G'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSC6', 'CV', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Farooq Ali'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIC2', 'Civic', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSC2', 'Civic', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Fatima K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYC2', 'Civic', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Hina D'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSC2', 'Civic', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Umer K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEC2', 'Civic', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Ayesha A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSC8', 'Cloud', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Kamran'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSCA6', 'Comp Architecture', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Aftab A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSCT8', 'Cyber Tools', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Nosheen M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSD4', 'DB', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Zareen A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSD6', 'DB', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Aleena A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSD4', 'DB', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Aleena A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSED4', 'DB', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Mamoona M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDL4', 'DB Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='Seemab A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDL6', 'DB Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSDL4', 'DB Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEDL4', 'DB Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MDSD2', 'DL', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Mubashar B'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAID2', 'DLD', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Amjad H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSD2', 'DLD', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Maimoona A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYD2', 'DLD', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Samin I'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSD2', 'DLD', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Amjad H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSED2', 'DLD', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Amjad H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIDL2', 'DLD Lab', 1, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDL2', 'DLD Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYDL2', 'DLD Lab', 1, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSDL2', 'DLD Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEDL2', 'DLD Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSD6', 'DM', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Tahir E'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSD8', 'DM', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSED6', 'DM', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Rushda M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSDL8', 'DM Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSD62', 'DS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Marwa K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSD8', 'DS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Kashif Z'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSED8', 'DS', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Marwa K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDL42', 'DS Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='Marwa K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSDL42', 'DS Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDM8', 'Data Mining', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Aasim Q'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSDS4', 'Data Structures', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Saira K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSDS4', 'Data Structures', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Aamir W'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MSPDP4', 'Design Patterns', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Wafa B'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSE2', 'EC', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sobia T'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSES8', 'ENV Science', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Shahpara H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSE8', 'Entrepreneur', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Junaid H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSE8', 'Entrepreneur', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSES82', 'Env St', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Saman S'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSEH8', 'Ethical Hacking', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Ahmad A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIEW2', 'Expo Writing', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sara K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSEW2', 'Expo Writing', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Falaknaz Z'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYEW2', 'Expo Writing', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Hajra I'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSEW2', 'Expo Writing', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sara K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEEW2', 'Expo Writing', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Nokhaiz Z'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIEWL2', 'Expo Writing Lab', 1, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSEWL2', 'Expo Writing Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYEWL2', 'Expo Writing Lab', 1, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSEWL2', 'Expo Writing Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEEWL2', 'Expo Writing Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEFS6', 'Fund SPM', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Momna Z'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSFOM8', 'Fund of Mang', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Sana E'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSFOS4', 'Fund of SE', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Ansa L'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSI8', 'IS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEI8', 'IS', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSIP4', 'Img Processing', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Asif G'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEII8', 'Intro IoT', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Ammar H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSITC8', 'Intro to Cloud', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Daniyal F'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSITI8', 'Intro to IoT', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Arshad A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSI2', 'IoT', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Ahmed R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAII2', 'Islamics/Ethics', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sultan S'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSI2', 'Islamics/Ethics', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='QA Fatima'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYI2', 'Islamics/Ethics', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Qa Fatima'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSI2', 'Islamics/Ethics', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sultan S'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEI2', 'Islamics/Ethics', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='M Irfan'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSL4', 'LA', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Saeeda Z'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEL4', 'LA', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Muzamil H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSL8', 'Leadership', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEL6', 'Leadership', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEL8', 'Leadership', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSMR8', 'ML Robo', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Sarah K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCYMFC2', 'ML for Cyber', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Arshad A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MDSMFD2', 'ML for DS', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Aamir W'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSM8', 'MM', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Abid S'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSM82', 'MMD', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSM83', 'MPG', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Sattar'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEM6', 'MPG', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='A Sattar'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEM8', 'MPG', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Sattar'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIM2', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Waqar A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSM2', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Akhlaq A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSM4', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Hina D'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYM2', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Waqar A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSM2', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Eesha M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEM2', 'MVC', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Imran N'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSN6', 'NLP', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Maryam B'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MDSN2', 'NLP', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Hajra W'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIO2', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Anosha K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSO2', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Razi U'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSO4', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Uzair N'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYO2', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Anosha K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSO2', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Saira K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEO2', 'OOP', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Hina I'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIOL2', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSOL2', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='Maimoona Ak'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSOL4', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYOL2', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSOL2', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEOL2', 'OOP Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSO42', 'OS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Faisal A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSO6', 'OS', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Razi U'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSO4', 'OS', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Namra A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEO4', 'OS', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Rubab J'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSOL42', 'OS Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='Rakhshan I'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSOL6', 'OS Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSOL4', 'OS Lab', 1, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEOL4', 'OS Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 4, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSP8', 'PDC', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Danyal F'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSP6', 'PDC', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSP2', 'PF', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Sajid K'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSPL2', 'PF Lab', 1, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Lab', 2, (SELECT teacher_id FROM Teachers WHERE name='Durraiz'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSP82', 'PPIT', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEP8', 'PPIT', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSPS4', 'Pak St', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='M Tahir'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSPS4', 'Pak St', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Sapna M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEPS4', 'Pak St', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Maryam S'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MSPPIPI4', 'Practicum I/ Practicum  II', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='G. A. Farrukh'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSP4', 'Prob', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Sarah A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSP6', 'Prob', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSQC8', 'Quantum Comp', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Faisal A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MSPR2', 'RE', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Zeyad A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCSR2', 'RM', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MDSR2', 'RM', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Asma A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS4', 'SDA', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Aamir R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSES4', 'SDA', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Ali M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS6', 'SE', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Durraiz'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS62', 'SMD', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Waqas A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSES8', 'SMD', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Waqas A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MSPS2', 'SQA', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Ali M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSES42', 'SRE', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 4, (SELECT teacher_id FROM Teachers WHERE name='Zeeshan R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS63', 'ST', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Waqas M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS8', 'ST', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Waqas M'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCYSCC3', 'Secure Cloud Computing', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 3, (SELECT teacher_id FROM Teachers WHERE name='Qaiser A'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MCYSSD2', 'Secure Sys Design', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='Ammar H'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BAIS2', 'Sirat', 3, (SELECT department_id FROM Departments WHERE name='Artificial Intelligence'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSS2', 'Sirat', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='QA Fatima'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCYS2', 'Sirat', 3, (SELECT department_id FROM Departments WHERE name='Cyber Security'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSS2', 'Sirat', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSES2', 'Sirat', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('MSPSPM2', 'Soft Process Mgmt', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 2, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSESR8', 'Soft Re-Eng', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Farooq R'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEWEL8', 'Web Eng Lab', 1, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Lab', 8, (SELECT teacher_id FROM Teachers WHERE name='A Qadeer'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSWP6', 'Web Pro', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Kamran'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BCSWP8', 'Web Pro', 3, (SELECT department_id FROM Departments WHERE name='Computer Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Saif T'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BDSWP8', 'Web Pro', 3, (SELECT department_id FROM Departments WHERE name='Data Science'), 'Theory', 8, (SELECT teacher_id FROM Teachers WHERE name='Mahhek T'));
-INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id) VALUES ('BSEWP6', 'Web Pro', 3, (SELECT department_id FROM Departments WHERE name='Software Engineering'), 'Theory', 6, (SELECT teacher_id FROM Teachers WHERE name='Mahhek T'));
+-- =========================================
+-- SAMPLE TAs (5)
+-- =========================================
 
--- ============================================================
--- SAMPLE STUDENTS (5 per batch per department)
--- ============================================================INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS22-001','Ahmed Shah',2022,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ahmed.shah1@nu.edu.pk');
--- Step 2: 60 Students inserts
--- Computer Science
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS22-003','Sara Rizvi',2022,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','sara.rizvi3@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS22-004','Usman Malik',2022,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','usman.malik4@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS22-005','Zainab Iqbal',2022,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','zainab.iqbal5@nu.edu.pk');
+INSERT INTO TAs (
+    roll_number,
+    name,
+    email,
+    department_id,
+    teacher_id
+)
+VALUES
+('23L-1101','Huzaifa Khan','ta.huzaifa@nu.edu.pk',(SELECT department_id FROM Departments WHERE name = 'BSE'),(SELECT teacher_id FROM Teachers WHERE name = 'Hina I')),
+('23L-1102','Iqra Javed','ta.iqra@nu.edu.pk',(SELECT department_id FROM Departments WHERE name = 'BSE'),(SELECT teacher_id FROM Teachers WHERE name = 'A Qadeer')),
+('22L-2101','Rida Fatima','ta.rida@nu.edu.pk',(SELECT department_id FROM Departments WHERE name = 'BDS'),(SELECT teacher_id FROM Teachers WHERE name = 'Ali M')),
+('21L-3001','Mustafa Ali','ta.mustafa@nu.edu.pk',(SELECT department_id FROM Departments WHERE name = 'BCS'),(SELECT teacher_id FROM Teachers WHERE name = 'Aamir W')),
+('21L-3002','Sana Javed','ta.sana@nu.edu.pk',(SELECT department_id FROM Departments WHERE name = 'BCS'),(SELECT teacher_id FROM Teachers WHERE name = 'Farooq Ali'));
 
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS23-001','Hassan Siddiqui',2023,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','hassan.siddiqui6@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS23-002','Ayesha Ahmed',2023,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ayesha.ahmed7@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS23-003','Omar Hussain',2023,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','omar.hussain8@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS23-004','Maryam Chaudhry',2023,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','maryam.chaudhry9@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS23-005','Ali Khan',2023,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ali.khan10@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS24-001','Ahmed Shah',2024,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ahmed.shah11@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS24-002','Fatima Butt',2024,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','fatima.butt12@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS24-003','Sara Rizvi',2024,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','sara.rizvi13@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS24-004','Usman Malik',2024,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','usman.malik14@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS24-005','Zainab Iqbal',2024,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','zainab.iqbal15@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS25-001','Hassan Siddiqui',2025,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','hassan.siddiqui16@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS25-002','Ayesha Ahmed',2025,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ayesha.ahmed17@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS25-003','Omar Hussain',2025,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','omar.hussain18@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS25-004','Maryam Chaudhry',2025,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','maryam.chaudhry19@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BCS25-005','Ali Khan',2025,(SELECT department_id FROM Departments WHERE name='Computer Science'),'Active','ali.khan20@nu.edu.pk');
-
--- Software Engineering
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE22-001','Ahmed Shah',2022,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ahmed.shah21@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE22-002','Fatima Butt',2022,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','fatima.butt22@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE22-003','Sara Rizvi',2022,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','sara.rizvi23@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE22-004','Usman Malik',2022,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','usman.malik24@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE22-005','Zainab Iqbal',2022,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','zainab.iqbal25@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE23-001','Hassan Siddiqui',2023,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','hassan.siddiqui26@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE23-002','Ayesha Ahmed',2023,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ayesha.ahmed27@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE23-003','Omar Hussain',2023,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','omar.hussain28@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE23-004','Maryam Chaudhry',2023,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','maryam.chaudhry29@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE23-005','Ali Khan',2023,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ali.khan30@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE24-001','Ahmed Shah',2024,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ahmed.shah31@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE24-002','Fatima Butt',2024,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','fatima.butt32@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE24-003','Sara Rizvi',2024,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','sara.rizvi33@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE24-004','Usman Malik',2024,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','usman.malik34@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE24-005','Zainab Iqbal',2024,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','zainab.iqbal35@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE25-001','Hassan Siddiqui',2025,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','hassan.siddiqui36@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE25-002','Ayesha Ahmed',2025,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ayesha.ahmed37@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE25-003','Omar Hussain',2025,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','omar.hussain38@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE25-004','Maryam Chaudhry',2025,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','maryam.chaudhry39@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BSE25-005','Ali Khan',2025,(SELECT department_id FROM Departments WHERE name='Software Engineering'),'Active','ali.khan40@nu.edu.pk');
-
--- Data Science
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS22-001','Ahmed Shah',2022,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ahmed.shah41@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS22-002','Fatima Butt',2022,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','fatima.butt42@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS22-003','Sara Rizvi',2022,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','sara.rizvi43@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS22-004','Usman Malik',2022,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','usman.malik44@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS22-005','Zainab Iqbal',2022,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','zainab.iqbal45@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS23-001','Hassan Siddiqui',2023,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','hassan.siddiqui46@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS23-002','Ayesha Ahmed',2023,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ayesha.ahmed47@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS23-003','Omar Hussain',2023,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','omar.hussain48@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS23-004','Maryam Chaudhry',2023,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','maryam.chaudhry49@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS23-005','Ali Khan',2023,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ali.khan50@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS24-001','Ahmed Shah',2024,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ahmed.shah51@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS24-002','Fatima Butt',2024,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','fatima.butt52@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS24-003','Sara Rizvi',2024,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','sara.rizvi53@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS24-004','Usman Malik',2024,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','usman.malik54@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS24-005','Zainab Iqbal',2024,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','zainab.iqbal55@nu.edu.pk');
-
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-001','Hassan Siddiqui',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','hassan.siddiqui56@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-002','Ayesha Ahmed',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ayesha.ahmed57@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-003','Omar Hussain',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','omar.hussain58@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-004','Maryam Chaudhry',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','maryam.chaudhry59@nu.edu.pk');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email) VALUES ('BDS25-005','Ali Khan',2025,(SELECT department_id FROM Departments WHERE name='Data Science'),'Active','ali.khan60@nu.edu.pk');
-INSERT INTO Users (name, email, password_hash, role, reference_id)
-VALUES (
-  'Subhan Noor',
-  'msubhannoor06@gmail.com',
-  'Subhan@06',  -- later hash this
-  'Admin',
-  NULL
-);
-INSERT INTO Departments (name) VALUES ('Computer Science');
-INSERT INTO Students (roll_number, name, batch_year, department_id, enrollment_status, email, semester)
-VALUES ('24L-0608', 'John Doe', 2024, 
-        (SELECT department_id FROM Departments WHERE name = 'Computer Science'), 
-        'Active', 'john.doe@example.com', 4);
+GO

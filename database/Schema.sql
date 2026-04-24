@@ -213,6 +213,42 @@ CREATE TABLE LoginSessions (
                                       REFERENCES  Users(user_id)
                                       ON DELETE CASCADE ON UPDATE CASCADE
 );
+CREATE TABLE RoomBookings (
+    booking_id     INT IDENTITY(1,1) PRIMARY KEY,
+
+    teacher_id     INT NOT NULL,
+    room_id        INT NOT NULL,
+
+    booking_date   DATE NOT NULL,
+
+    start_time     TIME NOT NULL,
+    end_time       TIME NOT NULL,
+
+    purpose        VARCHAR(255) NOT NULL,
+
+    status         VARCHAR(20) NOT NULL
+                   DEFAULT 'Pending',
+
+    requested_at   DATETIME NOT NULL
+                   DEFAULT GETDATE(),
+
+    approved_by    INT NULL,
+
+    CONSTRAINT CHK_Booking_Status
+    CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+
+    CONSTRAINT FK_Booking_Teacher
+    FOREIGN KEY (teacher_id)
+    REFERENCES Teachers(teacher_id),
+
+    CONSTRAINT FK_Booking_Room
+    FOREIGN KEY (room_id)
+    REFERENCES Rooms(room_id),
+
+    CONSTRAINT FK_Booking_Admin
+    FOREIGN KEY (approved_by)
+    REFERENCES Users(user_id)
+);
 
 -- ============================================================
 -- 11. TAs (added teacher_id)
@@ -334,7 +370,7 @@ GO
 ALTER TABLE Students
 ADD semester INT NULL;
 GO
-DROP TRIGGER IF EXISTS TR_Students_AutoSection;
+-- DROP TRIGGER IF EXISTS TR_Students_AutoSection;
 GO
  -- Clear existing data to avoid conflicts with new trigger logic
 ALTER TABLE Rooms
@@ -380,3 +416,7 @@ DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
 CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
 ON Schedules (teacher_id, slot_id)
 WHERE teacher_id IS NOT NULL;
+
+ALTER TABLE Users
+ADD name VARCHAR(150) NOT NULL
+DEFAULT 'Unknown User';
