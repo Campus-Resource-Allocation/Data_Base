@@ -159,3 +159,44 @@ exports.find_my_class = async (student_id) => {
     throw new Error(err.message);
   }
 };
+
+// Group by enrollment status (students) --count 
+exports.get_enrollment_stats = async () => {
+    const [data] = await sequelize.query(`
+        SELECT enrollment_status, COUNT(*) AS count
+        FROM Students
+        GROUP BY enrollment_status
+    `);
+    return data;
+};
+
+// Group by batch year (students)
+exports.get_batch_stats = async () => {
+    const [data] = await sequelize.query(`
+        SELECT batch_year, COUNT(*) AS student_count
+        FROM Students
+        GROUP BY batch_year
+    `);
+    return data;
+};
+
+// Group by section 
+exports.get_section_stats = async () => {
+    const [data] = await sequelize.query(`
+        SELECT section, COUNT(*) AS total_students
+        FROM Students
+        GROUP BY section
+    `);
+    return data;
+};
+
+// Group by section and batch year
+exports.get_section_batch_stats = async () => {
+    const [data] = await sequelize.query(`
+        SELECT section, batch_year, COUNT(*) AS student_count
+        FROM Students
+        GROUP BY section, batch_year
+        ORDER BY batch_year DESC, section ASC
+    `);
+    return data;
+};

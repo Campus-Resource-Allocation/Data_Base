@@ -40,3 +40,16 @@ exports.deleteTA = async (ta_id) => {
     throw new Error(err.message);
   }
 };
+
+// Group by department (TA)
+exports.get_ta_count_by_dept = async () => {
+    const [data] = await sequelize.query(`
+        SELECT 
+            d.name AS department_name, 
+            COUNT(t.ta_id) AS total_tas
+        FROM Departments d
+        LEFT JOIN TAs t ON d.department_id = t.department_id
+        GROUP BY d.name
+    `);
+    return data;
+};

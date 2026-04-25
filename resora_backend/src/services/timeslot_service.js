@@ -36,3 +36,24 @@ exports.delete_timeslot = async (id) => {
 
   return { success: true };
 };
+
+// Get specific time (find slots starting at a specific time)
+exports.get_slots_by_start_time = async (start_time) => {
+    const [data] = await sequelize.query(`
+        SELECT * FROM TimeSlots 
+        WHERE start_time = :start_time
+    `, {
+        replacements: { start_time }
+    });
+    return data;
+};
+
+// Group by course code (time slots)
+exports.get_slot_count_by_course = async () => {
+    const [data] = await sequelize.query(`
+        SELECT course_code, COUNT(*) AS total_slots
+        FROM TimeSlots
+        GROUP BY course_code
+    `);
+    return data;
+};

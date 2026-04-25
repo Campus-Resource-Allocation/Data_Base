@@ -38,3 +38,25 @@ exports.deleteTeacher = async (teacher_id) => {
     throw new Error(err.message);
   }
 };
+
+// Complex Nested Query: Find teachers who are teaching more than the average number of courses
+exports.get_high_workload_teachers = async () => {
+    const [data] = await sequelize.query(`
+        SELECT name, email 
+        FROM Teachers 
+        WHERE teacher_id IN (
+            SELECT teacher_id 
+            FROM Courses 
+            GROUP BY teacher_id 
+            HAVING COUNT(course_code) > (
+                SELECT AVG(course_count) 
+                FROM (
+                    SELECT COUNT(course_code) AS course_count 
+                    FROM Courses 
+                    GROUP BY teacher_id
+                ) AS AvgCounts
+            )
+        )
+    `);
+    return data;
+};
