@@ -67,18 +67,45 @@ async function insert_all(finalData) {
     // CLEAR OLD DATA
     // =================================
     await pool.request().query(`
-      DELETE FROM Bookings;
-      DELETE FROM Schedules;
-      DELETE FROM TimeSlots;
-      DELETE FROM TAs;
-      DELETE FROM Students;
-      DELETE FROM Courses;
-      DELETE FROM Rooms;
-      DELETE FROM Teachers;
-      DELETE FROM Departments;
-    `);
 
-    console.log("✅ Old data cleared");
+  -- 1. Booking tables (top dependency)
+  DELETE FROM RoomBookings;
+
+  -- 2. Schedule system
+  DELETE FROM Schedules;
+  DELETE FROM TimeSlots;
+
+  -- 3. Delete TA users first (safe join)
+  DELETE U
+  FROM Users U
+  JOIN TAs T ON U.reference_id = T.ta_id
+  WHERE U.role = 'TA';
+
+  -- 4. Delete Teacher users
+  DELETE U
+  FROM Users U
+  JOIN Teachers T ON U.reference_id = T.teacher_id
+  WHERE U.role = 'Teacher';
+
+  -- 5. TA table
+  DELETE FROM TAs;
+
+  -- 6. Core academic data
+  DELETE FROM Students;
+  DELETE FROM Courses;
+
+  -- 7. Rooms
+  DELETE FROM Rooms;
+
+  -- 8. Teachers
+  DELETE FROM Teachers;
+
+  -- 9. Departments (last)
+  DELETE FROM Departments;
+
+`);
+
+    console.log("✅ Old data cleared (SAFE MODE)");
 
     for (const row of finalData) {
       let {
