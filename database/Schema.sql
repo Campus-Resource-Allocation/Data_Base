@@ -150,36 +150,6 @@ CREATE TABLE Schedules (
     CONSTRAINT UQ_Schedules_NoStudentConflict UNIQUE (course_code, section, batch_year, slot_id)
 );
 
--- ============================================================
--- 8. BOOKINGS
--- ============================================================
-CREATE TABLE Bookings (
-    booking_id   INT      IDENTITY(1,1) NOT NULL,
-    room_id      INT                    NOT NULL,
-    teacher_id   INT                    NULL,
-    slot_id      INT                    NOT NULL,
-    booking_date DATE                   NOT NULL,
-    purpose      VARCHAR(30)            NOT NULL,
-    booked_by    INT                    NOT NULL,
-    status       VARCHAR(10)            NOT NULL DEFAULT 'Pending',
-
-    CONSTRAINT PK_Bookings          PRIMARY KEY (booking_id),
-    CONSTRAINT FK_Bookings_Room     FOREIGN KEY (room_id)
-                                    REFERENCES  Rooms(room_id)
-                                    ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Bookings_Teacher  FOREIGN KEY (teacher_id)
-                                    REFERENCES  Teachers(teacher_id)
-                                    ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Bookings_Slot     FOREIGN KEY (slot_id)
-                                    REFERENCES  TimeSlots(slot_id)
-                                    ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Bookings_BookedBy FOREIGN KEY (booked_by)
-                                    REFERENCES  Teachers(teacher_id)
-                                    ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT UQ_Bookings_NoDouble  UNIQUE (room_id, slot_id, booking_date),
-    CONSTRAINT CHK_Bookings_Purpose  CHECK  (purpose IN ('Makeup Class','Assignment Evaluation','Lab Session','Quiz/Test')),
-    CONSTRAINT CHK_Bookings_Status   CHECK  (status  IN ('Pending','Confirmed','Cancelled'))
-);
 
 -- ============================================================
 -- 9. USERS
@@ -213,39 +183,52 @@ CREATE TABLE LoginSessions (
                                       REFERENCES  Users(user_id)
                                       ON DELETE CASCADE ON UPDATE CASCADE
 );
+
 CREATE TABLE RoomBookings (
     booking_id     INT IDENTITY(1,1) PRIMARY KEY,
 
     teacher_id     INT NOT NULL,
     room_id        INT NOT NULL,
 
+    room_type      VARCHAR(20) NOT NULL,   -- ✅ NEW
+
     booking_date   DATE NOT NULL,
 
     start_time     TIME NOT NULL,
     end_time       TIME NOT NULL,
 
-    purpose        VARCHAR(255) NOT NULL,
+    purpose        VARCHAR(30) NOT NULL,   -- ✅ NEW
 
-    status         VARCHAR(20) NOT NULL
-                   DEFAULT 'Pending',
+    status         VARCHAR(20) NOT NULL DEFAULT 'Pending',
 
-    requested_at   DATETIME NOT NULL
-                   DEFAULT GETDATE(),
+    requested_at   DATETIME NOT NULL DEFAULT GETDATE(),
 
     approved_by    INT NULL,
 
-    CONSTRAINT CHK_Booking_Status
+    -- =========================
+    -- CONSTRAINTS
+    -- =========================
+
+    CONSTRAINT CHK_RoomBooking_Status
     CHECK (status IN ('Pending', 'Approved', 'Rejected')),
 
-    CONSTRAINT FK_Booking_Teacher
+    CONSTRAINT CHK_RoomBooking_Purpose
+    CHECK (purpose IN (
+        'Makeup Class',
+        'Assignment Evaluation',
+        'Lab Session',
+        'Quiz/Test'
+    )),
+
+    CONSTRAINT FK_RoomBooking_Teacher
     FOREIGN KEY (teacher_id)
     REFERENCES Teachers(teacher_id),
 
-    CONSTRAINT FK_Booking_Room
+    CONSTRAINT FK_RoomBooking_Room
     FOREIGN KEY (room_id)
     REFERENCES Rooms(room_id),
 
-    CONSTRAINT FK_Booking_Admin
+    CONSTRAINT FK_RoomBooking_Admin
     FOREIGN KEY (approved_by)
     REFERENCES Users(user_id)
 );
@@ -367,6 +350,36 @@ BEGIN
     FROM inserted i;
 END;
 GO
+CREATE OR ALTER TRIGGER TR_Cleanup_RoomBookings
+ON RoomBookings
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DELETE FROM RoomBookings
+        WHERE booking_date < CAST(GETDATE() AS DATE);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+
+        -- optional: error throw for debugging
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMessage, 16, 1);
+    END CATCH
+END;
+
+
+
+
+
+
+--! diff kam hainj schema kay sath 
 ALTER TABLE Students
 ADD semester INT NULL;
 GO
@@ -417,6 +430,3 @@ CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
 ON Schedules (teacher_id, slot_id)
 WHERE teacher_id IS NOT NULL;
 
-ALTER TABLE Users
-ADD name VARCHAR(150) NOT NULL
-DEFAULT 'Unknown User';
