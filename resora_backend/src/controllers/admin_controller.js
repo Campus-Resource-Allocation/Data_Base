@@ -9,6 +9,7 @@ const studentService = require("../services/student_service");
 const taService = require("../services/ta_service");
 const roomService = require("../services/room_service");
 const timetableService = require("../services/timetable_service");
+const roomBookingService = require("../services/room_booking_service");
 
 
 // =============================================
@@ -261,21 +262,16 @@ exports.upload_timetable = async (req, res) => {
     });
   }
 };
-// =============================================
-// ADD THESE IN:
-// FILE: src/controllers/admin_controller.js
-// =============================================
 
-const roomBookingService = require("../services/room_booking_service");
+// =============================================
+// BOOKING REQUESTS
+// =============================================
 
 // GET ALL BOOKING REQUESTS
 exports.get_all_booking_requests = async (req, res) => {
   try {
-    const result =
-      await roomBookingService.get_all_booking_requests();
-
+    const result = await roomBookingService.get_all_booking_requests();
     res.json(result);
-
   } catch (err) {
     res.status(500).json({
       error: err.message
@@ -287,15 +283,11 @@ exports.get_all_booking_requests = async (req, res) => {
 exports.approve_booking = async (req, res) => {
   try {
     const admin_user_id = req.user.user_id;
-
-    const result =
-      await roomBookingService.approve_booking(
-        req.params.id,
-        admin_user_id
-      );
-
+    const result = await roomBookingService.approve_booking(
+      req.params.id,
+      admin_user_id
+    );
     res.json(result);
-
   } catch (err) {
     res.status(500).json({
       error: err.message
@@ -307,18 +299,31 @@ exports.approve_booking = async (req, res) => {
 exports.reject_booking = async (req, res) => {
   try {
     const admin_user_id = req.user.user_id;
-
-    const result =
-      await roomBookingService.reject_booking(
-        req.params.id,
-        admin_user_id
-      );
-
+    const result = await roomBookingService.reject_booking(
+      req.params.id,
+      admin_user_id
+    );
     res.json(result);
-
   } catch (err) {
     res.status(500).json({
       error: err.message
     });
+  }
+};
+
+// GET DASHBOARD STATS
+exports.get_dashboard_stats = async (req, res) => {
+  try {
+    const sequelize = require("../../config/db_config");
+    const [data] = await sequelize.query(`
+      SELECT 
+        (SELECT COUNT(*) FROM Departments) AS total_depts,
+        (SELECT COUNT(*) FROM Students) AS total_students,
+        (SELECT COUNT(*) FROM Courses) AS total_courses,
+        (SELECT COUNT(*) FROM Teachers) AS total_teachers
+    `);
+    res.json({ success: true, data: data[0] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
 };

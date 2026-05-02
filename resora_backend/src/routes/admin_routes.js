@@ -22,18 +22,18 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ 
+const upload = multer({
   storage: storage,
-  limits: { 
+  limits: {
     fileSize: 10 * 1024 * 1024 // 10MB limit
   },
   fileFilter: function (req, file, cb) {
     const allowedTypes = /xls|xlsx/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype) || 
-                     file.mimetype === 'application/vnd.ms-excel' || 
-                     file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    
+    const mimetype = allowedTypes.test(file.mimetype) ||
+      file.mimetype === 'application/vnd.ms-excel' ||
+      file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
     if (mimetype && extname) {
       return cb(null, true);
     } else {
@@ -230,6 +230,14 @@ router.put(
   verifyToken,
   allowRoles("Admin"),
   controller.reject_booking
+);
+
+// DASHBOARD STATS
+router.get(
+  "/dashboard/stats",
+  verifyToken,
+  allowRoles("Admin"),
+  controller.get_dashboard_stats
 );
 
 module.exports = router;
