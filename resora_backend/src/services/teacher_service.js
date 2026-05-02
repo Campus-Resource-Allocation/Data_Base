@@ -3,19 +3,26 @@ const Teacher = require("../models/Teacher");
 
 exports.createTeacher = async ({ name, email, password, department_id }) => {
   try {
+    // First create teacher record
+    const teacher = await Teacher.create({
+      name,
+      email,
+      department_id: department_id || null
+    });
+
+    // Then create user with reference_id pointing to teacher
     const user = await User.create({
       email,
       password_hash: password,
       role: "Teacher",
-      reference_id: 0
+      reference_id: teacher.teacher_id  // ✅ Fixed: Set proper reference_id
     });
 
-    const teacher = await Teacher.create({
-      name,
-      email,
-      user_id: user.user_id,
-      department_id: department_id || null
-    });
+    // Update teacher with user_id
+    await Teacher.update(
+      { user_id: user.user_id },
+      { where: { teacher_id: teacher.teacher_id } }
+    );
 
     return { success: true, data: teacher };
   } catch (err) {
@@ -57,6 +64,19 @@ exports.get_high_workload_teachers = async () => {
                 ) AS AvgCounts
             )
         )
+    `);
+    return data;
+};
+
+// Group by department (Teachers)
+exports.get_teacher_count_by_dept = async () => {
+    const [data] = await sequelize.query(`
+        SELECT 
+            d.name AS department_name, 
+            COUNT(t.teacher_id) AS total_teachers
+        FROM Departments d
+        LEFT JOIN Teachers t ON d.department_id = t.department_id
+        GROUP BY d.name
     `);
     return data;
 };

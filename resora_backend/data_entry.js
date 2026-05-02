@@ -81,30 +81,30 @@ async function insertUsers() {
       // TEACHERS
       // =========================
       {
-        email: "hina.i@university.edu",
+        email: "hina.i@uni.edu.pk",
         role: "Teacher",
         referenceQuery: `
           SELECT teacher_id AS reference_id, name
           FROM Teachers
-          WHERE email = 'hina.i@university.edu'
+          WHERE email = 'hina.i@uni.edu.pk'
         `
       },
       {
-        email: "a.qadeer@university.edu",
+        email: "a.qadeer@uni.edu.pk",
         role: "Teacher",
         referenceQuery: `
           SELECT teacher_id AS reference_id, name
           FROM Teachers
-          WHERE email = 'a.qadeer@university.edu'
+          WHERE email = 'a.qadeer@uni.edu.pk'
         `
       },
       {
-        email: "aamir.w@university.edu",
+        email: "aamir.w@uni.edu.pk",
         role: "Teacher",
         referenceQuery: `
           SELECT teacher_id AS reference_id, name
           FROM Teachers
-          WHERE email = 'aamir.w@university.edu'
+          WHERE email = 'aamir.w@uni.edu.pk'
         `
       },
 

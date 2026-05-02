@@ -3,21 +3,28 @@ const TA = require("../models/TA");
 
 exports.createTA = async ({ name, email, password, roll_number, department_id, teacher_id }) => {
   try {
-    const user = await User.create({
-      email,
-      password_hash: password,
-      role: "TA",
-      reference_id: 0
-    });
-
+    // First create TA record
     const ta = await TA.create({
       name,
       email,
       roll_number,
       department_id,
-      teacher_id,
-      user_id: user.user_id
+      teacher_id
     });
+
+    // Then create user with reference_id pointing to TA
+    const user = await User.create({
+      email,
+      password_hash: password,
+      role: "TA",
+      reference_id: ta.ta_id  // ✅ Fixed: Set proper reference_id
+    });
+
+    // Update TA with user_id
+    await TA.update(
+      { user_id: user.user_id },
+      { where: { ta_id: ta.ta_id } }
+    );
 
     return { success: true, data: ta };
   } catch (err) {

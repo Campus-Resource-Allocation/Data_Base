@@ -4,7 +4,6 @@
 
 const sequelize = require("../../config/db_config");
 
-
 // =============================================
 // SEARCH AVAILABLE ROOMS
 // =============================================
@@ -16,6 +15,13 @@ exports.search_available_rooms = async ({
   end_time
 }) => {
   try {
+    console.log('Service received params:', {
+      room_type,
+      booking_date,
+      start_time,
+      end_time
+    });
+
     const [rooms] = await sequelize.query(`
       SELECT *
       FROM Rooms r
@@ -28,7 +34,6 @@ exports.search_available_rooms = async ({
           WHERE
             rb.booking_date = :booking_date
             AND rb.status = 'Approved'
-
             AND (
               :start_time < rb.end_time
               AND :end_time > rb.start_time
@@ -43,20 +48,48 @@ exports.search_available_rooms = async ({
       }
     });
 
-    return rooms;
+    return {
+      success: true,
+      data: rooms
+    };
 
   } catch (err) {
+    console.error('Service error:', err);
     throw new Error(err.message);
   }
 };
 
+// =============================================
+// 🔥 HELPER: GET TEACHER ID (TA OR TEACHER)
+// =============================================
+
+const resolveTeacherId = async (user_id, role) => {
+  if (role === "TA") {
+    const [ta] = await sequelize.query(`
+      SELECT teacher_id
+      FROM TAs
+      WHERE ta_id = :ta_id
+    `, {
+      replacements: { ta_id: user_id }
+    });
+
+    if (!ta.length || !ta[0].teacher_id) {
+      throw new Error("TA is not linked with any teacher");
+    }
+
+    return ta[0].teacher_id;
+  }
+
+  return user_id; // teacher case
+};
 
 // =============================================
 // CREATE BOOKING REQUEST
 // =============================================
 
 exports.book_room = async ({
-  teacher_id,
+  user_id,
+  role,
   room_id,
   booking_date,
   start_time,
@@ -64,25 +97,30 @@ exports.book_room = async ({
   purpose
 }) => {
   try {
+    const teacher_id = await resolveTeacherId(user_id, role);
+
     await sequelize.query(`
       INSERT INTO RoomBookings (
         teacher_id,
         room_id,
+        room_type,
         booking_date,
         start_time,
         end_time,
         purpose,
         status
       )
-      VALUES (
+      SELECT
         :teacher_id,
-        :room_id,
+        r.room_id,
+        ISNULL(r.room_type, 'Class Room'),  -- ✅ FIX NULL ISSUE
         :booking_date,
         :start_time,
         :end_time,
         :purpose,
         'Pending'
-      )
+      FROM Rooms r
+      WHERE r.room_id = :room_id
     `, {
       replacements: {
         teacher_id,
@@ -104,13 +142,14 @@ exports.book_room = async ({
   }
 };
 
-
 // =============================================
-// GET TEACHER BOOKINGS
+// GET BOOKINGS (TA + TEACHER)
 // =============================================
 
-exports.get_my_bookings = async (teacher_id) => {
+exports.get_my_bookings = async (user_id, role) => {
   try {
+    const teacher_id = await resolveTeacherId(user_id, role);
+
     const [data] = await sequelize.query(`
       SELECT
         rb.booking_id,
@@ -137,7 +176,6 @@ exports.get_my_bookings = async (teacher_id) => {
     throw new Error(err.message);
   }
 };
-
 
 // =============================================
 // ADMIN: GET ALL BOOKING REQUESTS
@@ -172,15 +210,11 @@ exports.get_all_booking_requests = async () => {
   }
 };
 
-
 // =============================================
 // ADMIN: APPROVE BOOKING
 // =============================================
 
-exports.approve_booking = async (
-  booking_id,
-  admin_user_id
-) => {
+exports.approve_booking = async (booking_id, admin_user_id) => {
   try {
     await sequelize.query(`
       UPDATE RoomBookings
@@ -205,15 +239,11 @@ exports.approve_booking = async (
   }
 };
 
-
 // =============================================
 // ADMIN: REJECT BOOKING
 // =============================================
 
-exports.reject_booking = async (
-  booking_id,
-  admin_user_id
-) => {
+exports.reject_booking = async (booking_id, admin_user_id) => {
   try {
     await sequelize.query(`
       UPDATE RoomBookings
