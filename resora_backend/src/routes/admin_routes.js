@@ -4,11 +4,43 @@
 
 const express = require("express");
 const router = express.Router();
+const multer = require('multer'); // ✅ ADD THIS
+const path = require('path'); // ✅ ADD THIS
 
 const controller = require("../controllers/admin_controller");
 const { verifyToken } = require("../middleware/auth_middleware");
 const { allowRoles } = require("../middleware/role_middleware");
 
+// ✅ MULTER CONFIGURATION
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/'); // Save files to 'uploads/' folder
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, 'timetable-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  limits: { 
+    fileSize: 10 * 1024 * 1024 // 10MB limit
+  },
+  fileFilter: function (req, file, cb) {
+    const allowedTypes = /xls|xlsx/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype) || 
+                     file.mimetype === 'application/vnd.ms-excel' || 
+                     file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only .xls and .xlsx files are allowed!'));
+    }
+  }
+});
 
 // =============================================
 // DEPARTMENT
@@ -35,7 +67,6 @@ router.delete(
   controller.delete_department
 );
 
-
 // =============================================
 // TEACHER
 // =============================================
@@ -60,7 +91,6 @@ router.delete(
   allowRoles("Admin"),
   controller.delete_teacher
 );
-
 
 // =============================================
 // STUDENT
@@ -87,7 +117,6 @@ router.delete(
   controller.delete_student
 );
 
-
 // =============================================
 // TA
 // =============================================
@@ -112,7 +141,6 @@ router.delete(
   allowRoles("Admin"),
   controller.delete_ta
 );
-
 
 // =============================================
 // ROOM
@@ -139,7 +167,6 @@ router.delete(
   controller.delete_room
 );
 
-
 // =============================================
 // COURSE
 // =============================================
@@ -165,7 +192,6 @@ router.delete(
   controller.delete_course
 );
 
-
 // =============================================
 // TIMETABLE UPLOAD
 // =============================================
@@ -174,9 +200,9 @@ router.post(
   "/timetable/upload",
   verifyToken,
   allowRoles("Admin"),
+  upload.single('file'), // ✅ MULTER MIDDLEWARE ADDED HERE
   controller.upload_timetable
 );
-
 
 // =============================================
 // ROOM BOOKING REQUESTS

@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const Teacher = require("../models/Teacher");
+const sequelize = require("../../config/db_config");
 
 exports.createTeacher = async ({ name, email, password, department_id }) => {
   try {
@@ -25,6 +26,33 @@ exports.createTeacher = async ({ name, email, password, department_id }) => {
     );
 
     return { success: true, data: teacher };
+  } catch (err) {
+    throw new Error(err.message);
+  }
+};
+
+// ✅ ADD THIS FUNCTION
+exports.get_all_teachers = async () => {
+  try {
+    const [data] = await sequelize.query(`
+      SELECT 
+        t.teacher_id,
+        t.name,
+        t.email,
+        t.department_id,
+        d.name AS department_name,
+        (SELECT COUNT(*) FROM Courses WHERE teacher_id = t.teacher_id) AS total_courses,
+        CASE 
+          WHEN EXISTS (SELECT 1 FROM Users WHERE reference_id = t.teacher_id AND role = 'Teacher') 
+          THEN 'Active' 
+          ELSE 'Inactive' 
+        END AS status
+      FROM Teachers t
+      LEFT JOIN Departments d ON t.department_id = d.department_id
+      ORDER BY t.name
+    `);
+    
+    return data;
   } catch (err) {
     throw new Error(err.message);
   }

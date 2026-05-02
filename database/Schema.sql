@@ -478,3 +478,13 @@ GO
 ALTER TABLE Schedules
 DROP COLUMN batch_year;
 GO
+
+USE [Resora]
+GO
+
+-- Drop unique email constraint from Users table
+ALTER TABLE Users
+DROP CONSTRAINT UQ_Users_Email;
+GO
+
+-- Drop unique roll_number constraint from TAs table

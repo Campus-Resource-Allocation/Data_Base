@@ -1,4 +1,5 @@
 const sql = require("mssql");
+const bcrypt = require("bcrypt");
 
 const dbConfig = {
   user: process.env.DB_USER,
@@ -31,18 +32,87 @@ async function insert_all(finalData) {
   try {
     const pool = await getPool();
 
-    await pool.request().query(`
-      DELETE FROM RoomBookings;
-      DELETE FROM Schedules;
-      DELETE FROM TimeSlots;
+    // ✅ Hash password for teachers
+    const plainPassword = "12345678";
+    const passwordHash = await bcrypt.hash(plainPassword, 10);
 
+    console.log("🗑️  Starting complete database cleanup...");
+
+    // ✅ CORRECT DELETE ORDER (Everything)
+    // Delete children before parents to avoid foreign key conflicts
+    
+    await pool.request().query(`
+      -- Step 1: Delete RoomBookings
+      DELETE FROM RoomBookings;
+    `);
+    console.log("✅ Deleted RoomBookings");
+
+    await pool.request().query(`
+      -- Step 2: Delete LoginSessions
+      DELETE FROM LoginSessions;
+    `);
+    console.log("✅ Deleted LoginSessions");
+
+    await pool.request().query(`
+      -- Step 3: Delete Schedules
+      DELETE FROM Schedules;
+    `);
+    console.log("✅ Deleted Schedules");
+
+    await pool.request().query(`
+      -- Step 4: Delete TimeSlots
+      DELETE FROM TimeSlots;
+    `);
+    console.log("✅ Deleted TimeSlots");
+
+    await pool.request().query(`
+      -- Step 5: Delete Courses
       DELETE FROM Courses;
+    `);
+    console.log("✅ Deleted Courses");
+
+    await pool.request().query(`
+      -- Step 6: Delete Rooms
       DELETE FROM Rooms;
+    `);
+    console.log("✅ Deleted Rooms");
+
+    await pool.request().query(`
+      -- Step 7: Delete TAs (references Students, Teachers, Departments)
+      DELETE FROM TAs;
+    `);
+    console.log("✅ Deleted TAs");
+
+    await pool.request().query(`
+      -- Step 8: Delete ALL Users
+      DELETE FROM Users;
+    `);
+    console.log("✅ Deleted All Users");
+
+    await pool.request().query(`
+      -- Step 9: Delete Students (references Departments)
+      DELETE FROM Students;
+    `);
+    console.log("✅ Deleted Students");
+
+    await pool.request().query(`
+      -- Step 10: Delete Teachers (references Departments)
       DELETE FROM Teachers;
+    `);
+    console.log("✅ Deleted Teachers");
+
+    await pool.request().query(`
+      -- Step 11: Finally delete Departments
       DELETE FROM Departments;
     `);
+    console.log("✅ Deleted Departments");
+
+    console.log("🎉 Complete cleanup done!\n");
 
     const seen = new Set();
+    const insertedTeachers = new Set();
+
+    console.log("📥 Starting data insertion...\n");
 
     for (const row of finalData) {
       let {
@@ -84,7 +154,7 @@ async function insert_all(finalData) {
       const department_id = dept.recordset[0].department_id;
 
       // =============================
-      // TEACHER
+      // TEACHER + USER
       // =============================
       let teacher_id = null;
 
@@ -106,10 +176,27 @@ async function insert_all(finalData) {
           .query(`SELECT teacher_id FROM Teachers WHERE name = @name`);
 
         teacher_id = t.recordset[0]?.teacher_id || null;
+
+        // ✅ INSERT INTO USERS (only once per teacher)
+        if (teacher_id && !insertedTeachers.has(teacher_id)) {
+          await pool.request()
+            .input("name", sql.VarChar(100), teacher_name)
+            .input("email", sql.VarChar(100), email)
+            .input("password_hash", sql.VarChar(255), passwordHash)
+            .input("role", sql.VarChar(20), "Teacher")
+            .input("reference_id", sql.Int, teacher_id)
+            .query(`
+              INSERT INTO Users (name, email, password_hash, role, reference_id)
+              VALUES (@name, @email, @password_hash, @role, @reference_id)
+            `);
+
+          insertedTeachers.add(teacher_id);
+          console.log(`✅ Inserted user for teacher: ${teacher_name} (${email})`);
+        }
       }
 
       // =============================
-      // ROOM (ALL REQUIRED FIELDS FIXED)
+      // ROOM
       // =============================
       let room_type = "Class Room";
       if (room_number.toLowerCase().includes("lab")) {
@@ -135,7 +222,7 @@ async function insert_all(finalData) {
       const room_id = roomRes.recordset[0].room_id;
 
       // =============================
-      // COURSE (teacher_id handled)
+      // COURSE
       // =============================
       await pool.request()
         .input("course_code", sql.VarChar(20), course_code)
@@ -152,7 +239,7 @@ async function insert_all(finalData) {
         `);
 
       // =============================
-      // TIMESLOT (FULL REQUIRED FIELDS)
+      // TIMESLOT
       // =============================
       await pool.request()
         .input("department_id", sql.Int, department_id)
@@ -210,10 +297,13 @@ async function insert_all(finalData) {
         `);
     }
 
+    console.log(`\n🎉 Insert completed successfully!`);
+    console.log(`📊 Total teachers created in Users table: ${insertedTeachers.size}`);
+
     return { message: "Insert completed successfully" };
 
   } catch (err) {
-    console.error(err);
+    console.error("❌ Insert Error:", err);
     throw err;
   }
 }

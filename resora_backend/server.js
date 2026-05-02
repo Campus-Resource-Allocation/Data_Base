@@ -3,7 +3,17 @@ require('dotenv').config();
 
 const sequelize = require('./config/db_config');
 const cors = require('cors');
+const multer = require('multer'); // ✅ ADD THIS
+const path = require('path'); // ✅ ADD THIS
+const fs = require('fs'); // ✅ ADD THIS
+
 const app = express();
+
+// ✅ CREATE UPLOADS DIRECTORY IF IT DOESN'T EXIST
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 // ---------------- CORS MIDDLEWARE ----------------
 
@@ -14,8 +24,6 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-
-
 
 // ---------------- BODY PARSER ----------------
 app.use(express.json());
@@ -38,25 +46,22 @@ app.use('/timetable', timetable_routes);
 // ✅ Auth Module
 const auth_routes = require('./src/routes/auth_routes');
 app.use('/auth', auth_routes);
-// =============================================
-// FILE: server.js
-// ADD THESE LINES
-// =============================================
 
+// ✅ Admin Module
 const admin_routes = require("./src/routes/admin_routes");
-
 app.use("/admin", admin_routes);
-//1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+
+// ✅ Teacher Module
 const teacher_routes = require("./src/routes/teacher_routes");
 app.use("/teacher", teacher_routes);
 
+// ✅ TA Module
 const ta_routes = require("./src/routes/ta_routes");
 app.use("/ta", ta_routes);
 
+// ✅ Student Module
 const student_routes = require("./src/routes/student_routes");
-
 app.use("/student", student_routes);
-
 
 // ---------------- ERROR HANDLER ----------------
 app.use((err, req, res, next) => {
