@@ -409,7 +409,6 @@ ALTER TABLE Schedules
 ADD CONSTRAINT UQ_Schedules_NoStudentConflict
 UNIQUE (
     section,
-    batch_year,
     slot_id
 );
 ALTER TABLE Courses
@@ -422,11 +421,60 @@ ALTER TABLE Schedules
 ALTER COLUMN teacher_id INT NULL;
 
 
+-- ALTER TABLE Schedules
+-- DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
+
+
+-- CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
+-- ON Schedules (teacher_id, slot_id)
+-- WHERE teacher_id IS NOT NULL;
+
+-- Drop unique constraint first
+
+USE [Resora]
+GO
+
+-- ============================================================
+-- COURSES: Make teacher_id NULLABLE
+-- ============================================================
+ALTER TABLE Courses
+ALTER COLUMN teacher_id INT NULL;
+GO
+
+-- ============================================================
+-- SCHEDULES: Make teacher_id NULLABLE
+-- ============================================================
+ALTER TABLE Schedules
+ALTER COLUMN teacher_id INT NULL;
+GO
+
+-- ============================================================
+-- SCHEDULES: Drop old teacher clash constraint
+-- ============================================================
 ALTER TABLE Schedules
 DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
+GO
 
-
+-- ============================================================
+-- SCHEDULES: Add filtered unique index (only when teacher assigned)
+-- ============================================================
 CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
 ON Schedules (teacher_id, slot_id)
 WHERE teacher_id IS NOT NULL;
+GO
+-- 1. Drop constraint (if exists)
+IF EXISTS (
+    SELECT 1 
+    FROM sys.objects 
+    WHERE name = 'UQ_Schedules_NoStudentConflict'
+)
+BEGIN
+    ALTER TABLE Schedules
+    DROP CONSTRAINT UQ_Schedules_NoStudentConflict;
+END
+GO
 
+-- 2. Drop column
+ALTER TABLE Schedules
+DROP COLUMN batch_year;
+GO

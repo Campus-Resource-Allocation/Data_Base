@@ -53,6 +53,11 @@ app.use("/teacher", teacher_routes);
 const ta_routes = require("./src/routes/ta_routes");
 app.use("/ta", ta_routes);
 
+const student_routes = require("./src/routes/student_routes");
+
+app.use("/student", student_routes);
+
+
 // ---------------- ERROR HANDLER ----------------
 app.use((err, req, res, next) => {
   console.error(err.stack);
