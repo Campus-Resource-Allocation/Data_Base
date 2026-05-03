@@ -3,9 +3,9 @@ require('dotenv').config();
 
 const sequelize = require('./config/db_config');
 const cors = require('cors');
-const multer = require('multer'); // ✅ ADD THIS
-const path = require('path'); // ✅ ADD THIS
-const fs = require('fs'); // ✅ ADD THIS
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
 const app = express();
 
@@ -16,8 +16,6 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 // ---------------- CORS MIDDLEWARE ----------------
-
-// Allow frontend to connect
 app.use(cors({
   origin: 'http://localhost:3001',
   credentials: true,
@@ -34,32 +32,24 @@ app.get('/', (req, res) => {
 });
 
 // ---------------- ROUTES ----------------
-
-// ✅ Schedule Module
 const schedule_routes = require('./src/routes/schedule_routes');
 app.use('/schedule', schedule_routes);
 
-// ✅ Timetable Upload
 const timetable_routes = require('./src/routes/timetable_routes');
 app.use('/timetable', timetable_routes);
 
-// ✅ Auth Module
 const auth_routes = require('./src/routes/auth_routes');
 app.use('/auth', auth_routes);
 
-// ✅ Admin Module
 const admin_routes = require("./src/routes/admin_routes");
 app.use("/admin", admin_routes);
 
-// ✅ Teacher Module
 const teacher_routes = require("./src/routes/teacher_routes");
 app.use("/teacher", teacher_routes);
 
-// ✅ TA Module
 const ta_routes = require("./src/routes/ta_routes");
 app.use("/ta", ta_routes);
 
-// ✅ Student Module
 const student_routes = require("./src/routes/student_routes");
 app.use("/student", student_routes);
 
@@ -72,17 +62,49 @@ app.use((err, req, res, next) => {
 // ---------------- SERVER START ----------------
 const startServer = async () => {
   try {
+    console.log('🔄 Attempting to connect to database...\n');
+    
     await sequelize.authenticate();
-    console.log('DB Connected ✅');
+    
+    console.log('✅ DB Connected successfully!\n');
 
     const PORT = process.env.PORT || 3000;
 
     app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT} 🚀`);
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`🗄️  Database: ${process.env.DB_NAME} on ${process.env.DB_HOST}\n`);
     });
 
   } catch (err) {
-    console.error('DB Connection Failed ❌:', err.message);
+    console.error('\n❌ Failed to start server!\n');
+    console.error('🔍 Error Details:');
+    console.error(`   ${err.message}\n`);
+    
+    // Specific error guidance
+    if (err.message.includes('ENOTFOUND') || err.message.includes('getaddrinfo')) {
+      console.error('💡 Database server not found!');
+      console.error('   → Check DB_HOST in your .env file');
+      console.error(`   → Current: ${process.env.DB_HOST}\n`);
+    } else if (err.message.includes('Login failed')) {
+      console.error('💡 Authentication failed!');
+      console.error('   → Check DB_USER and DB_PASSWORD in .env');
+      console.error(`   → User: ${process.env.DB_USER}\n`);
+    } else if (err.message.includes('timeout')) {
+      console.error('💡 Connection timeout!');
+      console.error('   → Check Azure SQL Server firewall settings');
+      console.error('   → Make sure your IP is whitelisted');
+      console.error('   → Public access should be enabled\n');
+    } else if (err.message.includes('Cannot open database')) {
+      console.error('💡 Database not found!');
+      console.error(`   → Database name: ${process.env.DB_NAME}`);
+      console.error('   → Check if database exists on Azure\n');
+    }
+    
+    console.error('📋 Full error:');
+    console.error(err);
+    console.error('\n');
+    
     process.exit(1);
   }
 };

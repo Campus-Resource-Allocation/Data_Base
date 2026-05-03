@@ -28,7 +28,7 @@ const Course = sequelize.define("Course", {
     type: DataTypes.STRING(10),  // ✅ Changed from STRING(20)
     allowNull: false,
   },
-Fortuner
+
   semester: {
     type: DataTypes.INTEGER,
     allowNull: false,

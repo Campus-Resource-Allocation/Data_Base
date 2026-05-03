@@ -1,11 +1,12 @@
 /**
- * Data Entry Script
- * Inserts manual data (Admin, Students, TAs) into database
- * Run AFTER timetable upload to populate user accounts
+ * Insert Students and TAs Script
+ * Inserts 20 students and 5 TAs
+ * Run AFTER uploading timetable (so departments exist)
  */
 
 const sql = require("mssql");
 const bcrypt = require("bcrypt");
+require('dotenv').config();
 
 const dbConfig = {
   user: process.env.DB_USER,
@@ -14,50 +15,35 @@ const dbConfig = {
   port: parseInt(process.env.DB_PORT),
   database: process.env.DB_NAME,
   options: {
-    encrypt: false,
-    trustServerCertificate: true
+    encrypt: true,
+    trustServerCertificate: false
   }
 };
 
-async function getPool() {
-  return await sql.connect(dbConfig);
-}
-
-async function insertManualData() {
+async function insertData() {
   try {
-    const pool = await getPool();
+    console.log("═══════════════════════════════════════");
+    console.log("🚀 INSERTING STUDENTS & TAs");
+    console.log("═══════════════════════════════════════\n");
+
+    const pool = await sql.connect(dbConfig);
     
     console.log("🔐 Hashing passwords...");
     const passwordHash = await bcrypt.hash("12345678", 10);
 
-    console.log("🗑️  Cleaning old manual data...\n");
+    console.log("🗑️  Cleaning old student/TA data...\n");
 
-    // Delete old manual data (preserve timetable data)
+    // Delete old data
     await pool.request().query(`
-      DELETE FROM Users WHERE role IN ('Admin', 'Student', 'TA');
+      DELETE FROM Users WHERE role IN ('Student', 'TA');
       DELETE FROM TAs;
-      -- Students will be deleted and re-inserted
       DELETE FROM Students;
     `);
 
-    console.log("✅ Old manual data deleted\n");
+    console.log("✅ Old data deleted\n");
 
     // ============================================================
-    // 1. INSERT ADMIN
-    // ============================================================
-    console.log("👤 Inserting Admin...");
-
-    await pool.request().query(`
-      INSERT INTO Users (name, email, password_hash, role, reference_id)
-      VALUES ('Subhan', 'admin@resora.com', '${passwordHash}', 'Admin', 0)
-    `);
-
-    console.log("✅ Admin inserted");
-    console.log("   📧 Email: admin@resora.com");
-    console.log("   🔑 Password: 12345678\n");
-
-    // ============================================================
-    // 2. INSERT STUDENTS (20 students)
+    // INSERT STUDENTS (20 students)
     // ============================================================
     console.log("🎓 Inserting Students...");
 
@@ -91,32 +77,28 @@ async function insertManualData() {
 
     for (const s of students) {
       try {
-        // Get department_id
-        const [deptResult] = await pool.request().query(`
+        const deptResult = await pool.request().query(`
           SELECT department_id FROM Departments WHERE name = '${s.dept}'
         `);
 
-        if (!deptResult || deptResult.length === 0) {
+        if (!deptResult.recordset || deptResult.recordset.length === 0) {
           console.log(`   ⚠️  Skipping ${s.name} - Department '${s.dept}' not found`);
           continue;
         }
 
-        const deptId = deptResult[0].department_id;
+        const deptId = deptResult.recordset[0].department_id;
 
-        // Insert student (trigger will auto-generate section)
         await pool.request().query(`
           INSERT INTO Students (roll_number, name, batch_year, semester, department_id, enrollment_status, email)
           VALUES ('${s.roll}', '${s.name}', ${s.batch}, ${s.semester}, ${deptId}, 'Active', '${s.email}')
         `);
 
-        // Get student_id
-        const [studentResult] = await pool.request().query(`
+        const studentResult = await pool.request().query(`
           SELECT student_id, section FROM Students WHERE roll_number = '${s.roll}'
         `);
 
-        const student = studentResult[0];
+        const student = studentResult.recordset[0];
 
-        // Insert User account
         await pool.request().query(`
           INSERT INTO Users (name, email, password_hash, role, reference_id)
           VALUES ('${s.name}', '${s.email}', '${passwordHash}', 'Student', ${student.student_id})
@@ -126,14 +108,14 @@ async function insertManualData() {
         studentCount++;
 
       } catch (err) {
-        console.log(`   ❌ Error inserting ${s.name}: ${err.message}`);
+        console.log(`   ❌ Error: ${s.name} - ${err.message}`);
       }
     }
 
-    console.log(`\n✅ ${studentCount} Students inserted\n`);
+    console.log(`\n✅ ${studentCount}/20 Students inserted\n`);
 
     // ============================================================
-    // 3. INSERT TAs (5 TAs)
+    // INSERT TAs (5 TAs)
     // ============================================================
     console.log("👨‍🏫 Inserting TAs...");
 
@@ -149,44 +131,39 @@ async function insertManualData() {
 
     for (const ta of tas) {
       try {
-        // Get department_id
-        const [deptResult] = await pool.request().query(`
+        const deptResult = await pool.request().query(`
           SELECT department_id FROM Departments WHERE name = '${ta.dept}'
         `);
 
-        if (!deptResult || deptResult.length === 0) {
+        if (!deptResult.recordset || deptResult.recordset.length === 0) {
           console.log(`   ⚠️  Skipping ${ta.name} - Department '${ta.dept}' not found`);
           continue;
         }
 
-        const deptId = deptResult[0].department_id;
+        const deptId = deptResult.recordset[0].department_id;
 
-        // Get teacher_id
-        const [teacherResult] = await pool.request().query(`
+        const teacherResult = await pool.request().query(`
           SELECT teacher_id FROM Teachers WHERE name = '${ta.teacher}'
         `);
 
-        if (!teacherResult || teacherResult.length === 0) {
+        if (!teacherResult.recordset || teacherResult.recordset.length === 0) {
           console.log(`   ⚠️  Skipping ${ta.name} - Teacher '${ta.teacher}' not found`);
           continue;
         }
 
-        const teacherId = teacherResult[0].teacher_id;
+        const teacherId = teacherResult.recordset[0].teacher_id;
 
-        // Insert TA
         await pool.request().query(`
           INSERT INTO TAs (roll_number, name, email, department_id, teacher_id)
           VALUES ('${ta.roll}', '${ta.name}', '${ta.email}', ${deptId}, ${teacherId})
         `);
 
-        // Get ta_id
-        const [taResult] = await pool.request().query(`
+        const taResult = await pool.request().query(`
           SELECT ta_id FROM TAs WHERE email = '${ta.email}'
         `);
 
-        const taId = taResult[0].ta_id;
+        const taId = taResult.recordset[0].ta_id;
 
-        // Insert User account for TA
         await pool.request().query(`
           INSERT INTO Users (name, email, password_hash, role, reference_id)
           VALUES ('${ta.name}', '${ta.email}', '${passwordHash}', 'TA', ${taId})
@@ -196,29 +173,28 @@ async function insertManualData() {
         taCount++;
 
       } catch (err) {
-        console.log(`   ❌ Error inserting ${ta.name}: ${err.message}`);
+        console.log(`   ❌ Error: ${ta.name} - ${err.message}`);
       }
     }
 
-    console.log(`\n✅ ${taCount} TAs inserted\n`);
+    console.log(`\n✅ ${taCount}/5 TAs inserted\n`);
 
     // ============================================================
     // SUMMARY
     // ============================================================
     console.log("═══════════════════════════════════════");
-    console.log("📊 MANUAL DATA INSERTION SUMMARY");
+    console.log("📊 INSERTION SUMMARY");
     console.log("═══════════════════════════════════════");
-    console.log(`👤 Admins:   1`);
-    console.log(`🎓 Students: ${studentCount}`);
-    console.log(`👨‍🏫 TAs:      ${taCount}`);
+    console.log(`🎓 Students: ${studentCount}/20`);
+    console.log(`👨‍🏫 TAs:      ${taCount}/5`);
     console.log(`───────────────────────────────────────`);
-    console.log(`👥 Total:    ${1 + studentCount + taCount} users`);
-    console.log("═══════════════════════════════════════");
-    console.log("\n🔐 Default password for all users: 12345678");
-    console.log("📧 Admin email: admin@resora.com\n");
-    console.log("✅ Manual data insertion completed successfully!");
+    console.log(`👥 Total:    ${studentCount + taCount} users`);
+    console.log("═══════════════════════════════════════\n");
+    console.log("🔐 Default password: 12345678\n");
+    console.log("✅ Data insertion completed!\n");
 
     pool.close();
+    process.exit(0);
 
   } catch (err) {
     console.error("\n❌ ERROR:", err.message);
@@ -227,17 +203,4 @@ async function insertManualData() {
   }
 }
 
-// Run the script
-console.log("═══════════════════════════════════════");
-console.log("🚀 STARTING MANUAL DATA INSERTION");
-console.log("═══════════════════════════════════════\n");
-
-insertManualData()
-  .then(() => {
-    console.log("🎉 Process completed! Exiting...\n");
-    process.exit(0);
-  })
-  .catch(err => {
-    console.error("❌ Fatal error:", err);
-    process.exit(1);
-  });
+insertData();
