@@ -29,6 +29,27 @@ function normalizeTime(t) {
   return null;
 }
 
+// ✅ Convert database TIME value to "HH:MM:SS" string
+function timeToString(val) {
+  if (!val) return null;
+  if (typeof val === "string") return normalizeTime(val);
+  // SQL Server TIME comes back as Date object
+  if (val instanceof Date) {
+    const h = String(val.getUTCHours()).padStart(2, "0");
+    const m = String(val.getUTCMinutes()).padStart(2, "0");
+    const s = String(val.getUTCSeconds()).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+  return String(val);
+}
+
+// ✅ Extract semester from section string (e.g., BCS-6A → 6)
+function extractSemester(section) {
+  if (!section) return 1;
+  const match = section.match(/\d+/);
+  return match ? parseInt(match[0]) : 1;
+}
+
 // ✅ CHUNK HELPER - Process in batches
 async function processInChunks(items, chunkSize, processFn) {
   const itemsArray = Array.from(items);
@@ -78,21 +99,17 @@ async function insert_all(finalData) {
 
       if (!department_name || !course_code || !room_number) continue;
 
-      if (section && section.includes("-")) {
-        section = section.split("-").pop();
-      }
-
       uniqueDepartments.add(department_name.trim());
 
       if (teacher_name) {
         teacher_name = teacher_name.trim();
         const key = `${teacher_name}|${department_name}`;
-        
+
         if (!uniqueTeachers.has(key)) {
-          const deptAbbr = department_name.substring(0, 3).toLowerCase().replace(/\s+/g, '');
+          const deptAbbr = department_name.substring(0, 3).toLowerCase().replace(/\s+/g, "");
           const baseName = teacher_name.toLowerCase().replace(/\s+/g, ".");
           const email = `${baseName}.${deptAbbr}@uni.edu`;
-          
+
           uniqueTeachers.set(key, {
             name: teacher_name,
             email,
@@ -114,7 +131,8 @@ async function insert_all(finalData) {
         uniqueCourses.set(course_code, {
           name: course_name || course_code,
           department: department_name,
-          teacher: teacher_name
+          teacher: teacher_name,
+          section: section
         });
       }
     }
@@ -125,10 +143,10 @@ async function insert_all(finalData) {
     console.log(`   📌 Courses: ${uniqueCourses.size}`);
 
     // ========================================
-    // STEP 2: BULK INSERT DEPARTMENTS (CHUNKED)
+    // STEP 2: BULK INSERT DEPARTMENTS
     // ========================================
     console.log("\n📥 Inserting Departments (chunked)...");
-    
+
     await processInChunks(uniqueDepartments, 10, async (chunk, offset) => {
       for (const dept of chunk) {
         await pool.request()
@@ -137,7 +155,7 @@ async function insert_all(finalData) {
       }
       console.log(`   ✓ Inserted departments ${offset + 1}-${offset + chunk.length}`);
     });
-    
+
     console.log(`✅ Inserted ${uniqueDepartments.size} departments`);
 
     const deptMap = new Map();
@@ -147,10 +165,10 @@ async function insert_all(finalData) {
     }
 
     // ========================================
-    // STEP 3: BULK INSERT TEACHERS (CHUNKED)
+    // STEP 3: BULK INSERT TEACHERS
     // ========================================
     console.log("\n📥 Inserting Teachers (chunked)...");
-    
+
     let teacherCount = 0;
     await processInChunks(uniqueTeachers, 20, async (chunk, offset) => {
       for (const [key, data] of chunk) {
@@ -162,18 +180,18 @@ async function insert_all(finalData) {
           .input("email", sql.VarChar(100), data.email)
           .input("department_id", sql.Int, deptId)
           .query(`INSERT INTO Teachers (name, department_id, email) VALUES (@name, @department_id, @email)`);
-        
+
         teacherCount++;
       }
       console.log(`   ✓ Inserted teachers ${offset + 1}-${offset + chunk.length}`);
     });
-    
+
     console.log(`✅ Inserted ${teacherCount} teachers`);
 
     const teacherMap = new Map();
     const teacherResult = await pool.request().query(`
-      SELECT t.teacher_id, t.name, d.name as dept_name 
-      FROM Teachers t 
+      SELECT t.teacher_id, t.name, d.name as dept_name
+      FROM Teachers t
       JOIN Departments d ON t.department_id = d.department_id
     `);
     for (const row of teacherResult.recordset) {
@@ -182,10 +200,10 @@ async function insert_all(finalData) {
     }
 
     // ========================================
-    // STEP 4: INSERT TEACHER USERS (CHUNKED)
+    // STEP 4: INSERT TEACHER USERS
     // ========================================
     console.log("\n📥 Creating teacher user accounts (chunked)...");
-    
+
     await processInChunks(uniqueTeachers, 20, async (chunk, offset) => {
       for (const [key, data] of chunk) {
         const teacherId = teacherMap.get(key);
@@ -204,14 +222,14 @@ async function insert_all(finalData) {
       }
       console.log(`   ✓ Created user accounts ${offset + 1}-${offset + chunk.length}`);
     });
-    
+
     console.log(`✅ Created ${uniqueTeachers.size} teacher accounts`);
 
     // ========================================
-    // STEP 5: BULK INSERT ROOMS (CHUNKED)
+    // STEP 5: BULK INSERT ROOMS
     // ========================================
     console.log("\n📥 Inserting Rooms (chunked)...");
-    
+
     await processInChunks(uniqueRooms, 20, async (chunk, offset) => {
       for (const [roomNumber, data] of chunk) {
         await pool.request()
@@ -227,7 +245,7 @@ async function insert_all(finalData) {
       }
       console.log(`   ✓ Inserted rooms ${offset + 1}-${offset + chunk.length}`);
     });
-    
+
     console.log(`✅ Inserted ${uniqueRooms.size} rooms`);
 
     const roomMap = new Map();
@@ -237,17 +255,19 @@ async function insert_all(finalData) {
     }
 
     // ========================================
-    // STEP 6: BULK INSERT COURSES (CHUNKED)
+    // STEP 6: BULK INSERT COURSES
     // ========================================
     console.log("\n📥 Inserting Courses (chunked)...");
-    
+
     await processInChunks(uniqueCourses, 20, async (chunk, offset) => {
       for (const [courseCode, data] of chunk) {
         const deptId = deptMap.get(data.department);
         const teacherKey = data.teacher ? `${data.teacher}|${data.department}` : null;
         const teacherId = teacherKey ? teacherMap.get(teacherKey) : null;
-        
+
         if (!deptId) continue;
+
+        const semester = extractSemester(data.section);
 
         await pool.request()
           .input("course_code", sql.VarChar(150), courseCode)
@@ -255,7 +275,7 @@ async function insert_all(finalData) {
           .input("credit_hours", sql.Int, 3)
           .input("department_id", sql.Int, deptId)
           .input("course_type", sql.VarChar(10), "Theory")
-          .input("semester", sql.Int, 1)
+          .input("semester", sql.Int, semester)
           .input("teacher_id", sql.Int, teacherId)
           .query(`
             INSERT INTO Courses (course_code, name, credit_hours, department_id, course_type, semester, teacher_id)
@@ -264,19 +284,19 @@ async function insert_all(finalData) {
       }
       console.log(`   ✓ Inserted courses ${offset + 1}-${offset + chunk.length}`);
     });
-    
+
     console.log(`✅ Inserted ${uniqueCourses.size} courses`);
 
     // ========================================
-    // STEP 7: INSERT TIMESLOTS & SCHEDULES (OPTIMIZED)
+    // STEP 7: INSERT TIMESLOTS & SCHEDULES
     // ========================================
     console.log("\n📥 Inserting TimeSlots and Schedules...");
 
-    // ✅ PHASE 1: Collect unique timeslots
+    // ── PHASE 1: Collect unique timeslots ──
     const uniqueSlots = new Map();
 
     for (const row of finalData) {
-      let { department_name, course_code, day, start_time, end_time } = row;
+      let { department_name, course_code, day, start_time, end_time, section } = row;
 
       start_time = normalizeTime(start_time);
       end_time = normalizeTime(end_time);
@@ -286,28 +306,31 @@ async function insert_all(finalData) {
       const department_id = deptMap.get(department_name.trim());
       if (!department_id) continue;
 
+      const semester = extractSemester(section);
+
       const slotKey = `${department_id}-${course_code}-${day}-${start_time}`;
-      
+
       if (!uniqueSlots.has(slotKey)) {
         uniqueSlots.set(slotKey, {
           department_id,
           course_code,
           day,
           start_time,
-          end_time
+          end_time,
+          semester
         });
       }
     }
 
     console.log(`   📌 Unique TimeSlots to insert: ${uniqueSlots.size}`);
 
-    // ✅ PHASE 2: Bulk insert timeslots (CHUNKED)
+    // ── PHASE 2: Bulk insert timeslots ──
     let slotCount = 0;
     await processInChunks(uniqueSlots, 30, async (chunk, offset) => {
       for (const [key, slot] of chunk) {
         await pool.request()
           .input("department_id", sql.Int, slot.department_id)
-          .input("semester", sql.Int, 1)
+          .input("semester", sql.Int, slot.semester)
           .input("course_code", sql.VarChar(150), slot.course_code)
           .input("day", sql.VarChar(10), slot.day)
           .input("start_time", sql.VarChar(20), slot.start_time)
@@ -323,21 +346,23 @@ async function insert_all(finalData) {
 
     console.log(`✅ Inserted ${slotCount} timeslots`);
 
-    // ✅ PHASE 3: Get all slot IDs
+    // ── PHASE 3: Get all slot IDs and build lookup map ──
     const slotMap = new Map();
     const allSlots = await pool.request().query(`
-      SELECT slot_id, department_id, course_code, day, start_time 
+      SELECT slot_id, department_id, course_code, day, start_time
       FROM TimeSlots
     `);
 
     for (const row of allSlots.recordset) {
-      const key = `${row.department_id}-${row.course_code}-${row.day}-${row.start_time}`;
+      // ✅ Convert database TIME to string so keys match
+      const startStr = timeToString(row.start_time);
+      const key = `${row.department_id}-${row.course_code}-${row.day}-${startStr}`;
       slotMap.set(key, row.slot_id);
     }
 
     console.log(`✅ Retrieved ${slotMap.size} slot IDs`);
 
-    // ✅ PHASE 4: Prepare schedules
+    // ── PHASE 4: Prepare schedules from Excel data ──
     const schedulesToInsert = [];
     const schedulesSeen = new Set();
 
@@ -352,6 +377,7 @@ async function insert_all(finalData) {
         section
       } = row;
 
+      // Extract only last part of section for DB (e.g., BCS-6A → 6A)
       if (section && section.includes("-")) {
         section = section.split("-").pop();
       }
@@ -374,8 +400,12 @@ async function insert_all(finalData) {
 
       const slotKey = `${department_id}-${course_code}-${day}-${start_time}`;
       const slot_id = slotMap.get(slotKey);
-      
-      if (!slot_id) continue;
+
+      if (!slot_id) {
+        // Debug: log missing slot
+        console.log(`   ⚠️  No slot found for key: ${slotKey}`);
+        continue;
+      }
 
       const scheduleKey = `${department_id}-${section}-${slot_id}`;
       if (!schedulesSeen.has(scheduleKey)) {
@@ -393,7 +423,7 @@ async function insert_all(finalData) {
 
     console.log(`   📌 Schedules to insert: ${schedulesToInsert.length}`);
 
-    // ✅ PHASE 5: Insert schedules (CHUNKED)
+    // ── PHASE 5: Insert schedules ──
     let scheduleCount = 0;
     await processInChunks(schedulesToInsert, 30, async (chunk, offset) => {
       for (const schedule of chunk) {
@@ -416,7 +446,7 @@ async function insert_all(finalData) {
     console.log(`✅ Inserted ${scheduleCount} schedules`);
 
     console.log("\n🎉 Timetable upload completed successfully!");
-    
+
     return {
       message: "Timetable uploaded successfully",
       summary: {
