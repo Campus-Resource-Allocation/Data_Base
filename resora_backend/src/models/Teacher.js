@@ -10,18 +10,19 @@ const Teacher = sequelize.define("Teacher", {
   },
 
   name: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(150),  // ✅ Changed from 100
     allowNull: false,
   },
 
   email: {
     type: DataTypes.STRING(100),
     allowNull: false,
+    unique: true,  // ✅ Teacher email remains unique
   },
 
   department_id: {
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,  // ✅ Nullable in schema
   }
 
 }, {

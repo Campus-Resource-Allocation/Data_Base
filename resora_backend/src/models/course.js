@@ -5,21 +5,39 @@ const Teacher = require("./Teacher");
 
 const Course = sequelize.define("Course", {
   course_code: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(150),  // ✅ Changed from STRING(20)
     primaryKey: true,
   },
 
-  name: DataTypes.STRING(100),
+  name: {
+    type: DataTypes.STRING(200),  // ✅ Changed from STRING(100)
+    allowNull: false,
+  },
 
-  credit_hours: DataTypes.INTEGER,
+  credit_hours: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 
-  department_id: DataTypes.INTEGER,
+  department_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 
-  course_type: DataTypes.STRING(20),
+  course_type: {
+    type: DataTypes.STRING(10),  // ✅ Changed from STRING(20)
+    allowNull: false,
+  },
+Fortuner
+  semester: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 
-  semester: DataTypes.INTEGER,
-
-  teacher_id: DataTypes.INTEGER,
+  teacher_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,  // ✅ Made nullable
+  },
 
 }, {
   tableName: "Courses",

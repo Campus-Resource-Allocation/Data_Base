@@ -8,13 +8,37 @@ const Schedule = sequelize.define("Schedule", {
     autoIncrement: true,
   },
 
-  course_code: DataTypes.STRING(20),
-  room_id: DataTypes.INTEGER,
-  teacher_id: DataTypes.INTEGER,
-  slot_id: DataTypes.INTEGER,
-  section: DataTypes.STRING(5),
-  batch_year: DataTypes.SMALLINT,
-  department_id: DataTypes.INTEGER,
+  course_code: {
+    type: DataTypes.STRING(150),  // ✅ Changed from STRING(20)
+    allowNull: false,
+  },
+
+  room_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  teacher_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,  // ✅ Made nullable
+  },
+
+  slot_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  section: {
+    type: DataTypes.STRING(50),  // ✅ Changed from STRING(5)
+    allowNull: false,
+  },
+
+  department_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  // ✅ batch_year REMOVED from schema
 
 }, {
   tableName: "Schedules",

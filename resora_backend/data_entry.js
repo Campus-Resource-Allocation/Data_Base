@@ -1,17 +1,17 @@
-// =============================================
-// FILE: data_entry.js
-// Insert Admin, Students, and TAs into Users table
-// Run this AFTER insert_all.js
-// =============================================
+/**
+ * Data Entry Script
+ * Inserts manual data (Admin, Students, TAs) into database
+ * Run AFTER timetable upload to populate user accounts
+ */
 
-const bcrypt = require("bcrypt");
 const sql = require("mssql");
-require("dotenv").config();
+const bcrypt = require("bcrypt");
 
 const dbConfig = {
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   server: process.env.DB_HOST,
+  port: parseInt(process.env.DB_PORT),
   database: process.env.DB_NAME,
   options: {
     encrypt: false,
@@ -19,164 +19,225 @@ const dbConfig = {
   }
 };
 
-async function insertUsersData() {
-  try {
-    const pool = await sql.connect(dbConfig);
+async function getPool() {
+  return await sql.connect(dbConfig);
+}
 
-    // =====================================
-    // 1. DELETE OLD USERS (Admin, Students, TAs only - keep Teachers)
-    // =====================================
+async function insertManualData() {
+  try {
+    const pool = await getPool();
+    
+    console.log("🔐 Hashing passwords...");
+    const passwordHash = await bcrypt.hash("12345678", 10);
+
+    console.log("🗑️  Cleaning old manual data...\n");
+
+    // Delete old manual data (preserve timetable data)
     await pool.request().query(`
-      DELETE FROM Users WHERE role IN ('Admin', 'Student', 'TA')
+      DELETE FROM Users WHERE role IN ('Admin', 'Student', 'TA');
+      DELETE FROM TAs;
+      -- Students will be deleted and re-inserted
+      DELETE FROM Students;
     `);
 
-    console.log("✅ Old Admin, Student, and TA users deleted");
+    console.log("✅ Old manual data deleted\n");
 
-    // =====================================
-    // 2. HASH PASSWORD
-    // =====================================
-    const plainPassword = "12345678";
-    const passwordHash = await bcrypt.hash(plainPassword, 10);
+    // ============================================================
+    // 1. INSERT ADMIN
+    // ============================================================
+    console.log("👤 Inserting Admin...");
 
-    console.log("🔐 Password hashed:", plainPassword);
+    await pool.request().query(`
+      INSERT INTO Users (name, email, password_hash, role, reference_id)
+      VALUES ('Subhan', 'admin@resora.com', '${passwordHash}', 'Admin', 0)
+    `);
 
-    // =====================================
-    // 3. INSERT ADMIN
-    // =====================================
-    await pool.request()
-      .input("name", sql.VarChar, "Subhan")
-      .input("email", sql.VarChar, "admin@resora.com")
-      .input("password_hash", sql.VarChar, passwordHash)
-      .input("role", sql.VarChar, "Admin")
-      .input("reference_id", sql.Int, 1)
-      .query(`
-        INSERT INTO Users (name, email, password_hash, role, reference_id)
-        VALUES (@name, @email, @password_hash, @role, @reference_id)
-      `);
+    console.log("✅ Admin inserted");
+    console.log("   📧 Email: admin@resora.com");
+    console.log("   🔑 Password: 12345678\n");
 
-    console.log("✅ Admin inserted: Subhan (admin@resora.com)");
+    // ============================================================
+    // 2. INSERT STUDENTS (20 students)
+    // ============================================================
+    console.log("🎓 Inserting Students...");
 
-    // =====================================
-    // 4. INSERT STUDENTS (20 Students)
-    // =====================================
     const students = [
-      '24l0601@lhr.nu.edu.pk',
-      '24l0602@lhr.nu.edu.pk',
-      '24l0603@lhr.nu.edu.pk',
-      '24l0604@lhr.nu.edu.pk',
-      '24l0605@lhr.nu.edu.pk',
-      '23l1101@lhr.nu.edu.pk',
-      '23l1102@lhr.nu.edu.pk',
-      '23l1103@lhr.nu.edu.pk',
-      '23l1104@lhr.nu.edu.pk',
-      '23l1105@lhr.nu.edu.pk',
-      '22l2101@lhr.nu.edu.pk',
-      '22l2102@lhr.nu.edu.pk',
-      '22l2103@lhr.nu.edu.pk',
-      '22l2104@lhr.nu.edu.pk',
-      '22l2105@lhr.nu.edu.pk',
-      '25l3001@lhr.nu.edu.pk',
-      '25l3002@lhr.nu.edu.pk',
-      '25l3003@lhr.nu.edu.pk',
-      '25l3004@lhr.nu.edu.pk',
-      '25l3005@lhr.nu.edu.pk'
+      { roll: '24L-0601', name: 'Ali Raza', email: '24l0601@lhr.nu.edu.pk', dept: 'BCS', batch: 2024, semester: 4 },
+      { roll: '24L-0602', name: 'Ahmed Hassan', email: '24l0602@lhr.nu.edu.pk', dept: 'BCS', batch: 2024, semester: 4 },
+      { roll: '24L-0603', name: 'Fatima Khan', email: '24l0603@lhr.nu.edu.pk', dept: 'BCS', batch: 2024, semester: 4 },
+      { roll: '24L-0604', name: 'Ayesha Noor', email: '24l0604@lhr.nu.edu.pk', dept: 'BCS', batch: 2024, semester: 4 },
+      { roll: '24L-0605', name: 'Hamza Tariq', email: '24l0605@lhr.nu.edu.pk', dept: 'BCS', batch: 2024, semester: 4 },
+      
+      { roll: '23L-1101', name: 'Huzaifa Khan', email: '23l1101@lhr.nu.edu.pk', dept: 'BSE', batch: 2023, semester: 6 },
+      { roll: '23L-1102', name: 'Iqra Javed', email: '23l1102@lhr.nu.edu.pk', dept: 'BSE', batch: 2023, semester: 6 },
+      { roll: '23L-1103', name: 'Abdullah Noor', email: '23l1103@lhr.nu.edu.pk', dept: 'BSE', batch: 2023, semester: 6 },
+      { roll: '23L-1104', name: 'Noor Fatima', email: '23l1104@lhr.nu.edu.pk', dept: 'BSE', batch: 2023, semester: 6 },
+      { roll: '23L-1105', name: 'Ayesha Siddiqui', email: '23l1105@lhr.nu.edu.pk', dept: 'BSE', batch: 2023, semester: 6 },
+      
+      { roll: '22L-2101', name: 'Rida Fatima', email: '22l2101@lhr.nu.edu.pk', dept: 'BDS', batch: 2022, semester: 8 },
+      { roll: '22L-2102', name: 'Talha Raza', email: '22l2102@lhr.nu.edu.pk', dept: 'BDS', batch: 2022, semester: 8 },
+      { roll: '22L-2103', name: 'Hira Malik', email: '22l2103@lhr.nu.edu.pk', dept: 'BDS', batch: 2022, semester: 8 },
+      { roll: '22L-2104', name: 'Zain Ali', email: '22l2104@lhr.nu.edu.pk', dept: 'BDS', batch: 2022, semester: 8 },
+      { roll: '22L-2105', name: 'Saif Ahmed', email: '22l2105@lhr.nu.edu.pk', dept: 'BDS', batch: 2022, semester: 2 },
+      
+      { roll: '21L-3001', name: 'Mustafa Ali', email: '25l3001@lhr.nu.edu.pk', dept: 'BCS', batch: 2025, semester: 2 },
+      { roll: '21L-3002', name: 'Sana Javed', email: '25l3002@lhr.nu.edu.pk', dept: 'BCS', batch: 2025, semester: 2 },
+      { roll: '21L-3003', name: 'Bilal Ahmed', email: '25l3003@lhr.nu.edu.pk', dept: 'BCS', batch: 2025, semester: 2 },
+      { roll: '21L-3004', name: 'Dua Khan', email: '25l3004@lhr.nu.edu.pk', dept: 'BCS', batch: 2025, semester: 2 },
+      { roll: '21L-3005', name: 'Areeba Shah', email: '25l3005@lhr.nu.edu.pk', dept: 'BCS', batch: 2025, semester: 2 },
     ];
 
     let studentCount = 0;
 
-    for (const email of students) {
-      // Get student details from Students table
-      const result = await pool.request()
-        .input("email", sql.VarChar, email)
-        .query(`
-          SELECT student_id, name
-          FROM Students
-          WHERE email = @email
+    for (const s of students) {
+      try {
+        // Get department_id
+        const [deptResult] = await pool.request().query(`
+          SELECT department_id FROM Departments WHERE name = '${s.dept}'
         `);
 
-      if (!result.recordset.length) {
-        console.log(`⚠️  Skipped: ${email} not found in Students table`);
-        continue;
-      }
+        if (!deptResult || deptResult.length === 0) {
+          console.log(`   ⚠️  Skipping ${s.name} - Department '${s.dept}' not found`);
+          continue;
+        }
 
-      const { student_id, name } = result.recordset[0];
+        const deptId = deptResult[0].department_id;
 
-      await pool.request()
-        .input("name", sql.VarChar, name)
-        .input("email", sql.VarChar, email)
-        .input("password_hash", sql.VarChar, passwordHash)
-        .input("role", sql.VarChar, "Student")
-        .input("reference_id", sql.Int, student_id)
-        .query(`
+        // Insert student (trigger will auto-generate section)
+        await pool.request().query(`
+          INSERT INTO Students (roll_number, name, batch_year, semester, department_id, enrollment_status, email)
+          VALUES ('${s.roll}', '${s.name}', ${s.batch}, ${s.semester}, ${deptId}, 'Active', '${s.email}')
+        `);
+
+        // Get student_id
+        const [studentResult] = await pool.request().query(`
+          SELECT student_id, section FROM Students WHERE roll_number = '${s.roll}'
+        `);
+
+        const student = studentResult[0];
+
+        // Insert User account
+        await pool.request().query(`
           INSERT INTO Users (name, email, password_hash, role, reference_id)
-          VALUES (@name, @email, @password_hash, @role, @reference_id)
+          VALUES ('${s.name}', '${s.email}', '${passwordHash}', 'Student', ${student.student_id})
         `);
 
-      studentCount++;
-      console.log(`✅ Student inserted: ${name} (${email})`);
+        console.log(`   ✅ ${s.name} (${s.roll}) - Section: ${student.section}`);
+        studentCount++;
+
+      } catch (err) {
+        console.log(`   ❌ Error inserting ${s.name}: ${err.message}`);
+      }
     }
 
-    // =====================================
-    // 5. INSERT TAs (5 TAs)
-    // =====================================
+    console.log(`\n✅ ${studentCount} Students inserted\n`);
+
+    // ============================================================
+    // 3. INSERT TAs (5 TAs)
+    // ============================================================
+    console.log("👨‍🏫 Inserting TAs...");
+
     const tas = [
-      'ta.huzaifa@nu.edu.pk',
-      'ta.iqra@nu.edu.pk',
-      'ta.rida@nu.edu.pk',
-      'ta.mustafa@nu.edu.pk',
-      'ta.sana@nu.edu.pk'
+      { roll: '23L-1101', name: 'Huzaifa Khan', email: 'ta.huzaifa@nu.edu.pk', dept: 'BSE', teacher: 'Hina I' },
+      { roll: '23L-1102', name: 'Iqra Javed', email: 'ta.iqra@nu.edu.pk', dept: 'BSE', teacher: 'A Qadeer' },
+      { roll: '22L-2101', name: 'Rida Fatima', email: 'ta.rida@nu.edu.pk', dept: 'BDS', teacher: 'Ali M' },
+      { roll: '21L-3001', name: 'Mustafa Ali', email: 'ta.mustafa@nu.edu.pk', dept: 'BCS', teacher: 'Aamir W' },
+      { roll: '21L-3002', name: 'Sana Javed', email: 'ta.sana@nu.edu.pk', dept: 'BCS', teacher: 'Farooq Ali' },
     ];
 
     let taCount = 0;
 
-    for (const email of tas) {
-      // Get TA details from TAs table
-      const result = await pool.request()
-        .input("email", sql.VarChar, email)
-        .query(`
-          SELECT ta_id, name
-          FROM TAs
-          WHERE email = @email
+    for (const ta of tas) {
+      try {
+        // Get department_id
+        const [deptResult] = await pool.request().query(`
+          SELECT department_id FROM Departments WHERE name = '${ta.dept}'
         `);
 
-      if (!result.recordset.length) {
-        console.log(`⚠️  Skipped: ${email} not found in TAs table`);
-        continue;
-      }
+        if (!deptResult || deptResult.length === 0) {
+          console.log(`   ⚠️  Skipping ${ta.name} - Department '${ta.dept}' not found`);
+          continue;
+        }
 
-      const { ta_id, name } = result.recordset[0];
+        const deptId = deptResult[0].department_id;
 
-      await pool.request()
-        .input("name", sql.VarChar, name)
-        .input("email", sql.VarChar, email)
-        .input("password_hash", sql.VarChar, passwordHash)
-        .input("role", sql.VarChar, "TA")
-        .input("reference_id", sql.Int, ta_id)
-        .query(`
+        // Get teacher_id
+        const [teacherResult] = await pool.request().query(`
+          SELECT teacher_id FROM Teachers WHERE name = '${ta.teacher}'
+        `);
+
+        if (!teacherResult || teacherResult.length === 0) {
+          console.log(`   ⚠️  Skipping ${ta.name} - Teacher '${ta.teacher}' not found`);
+          continue;
+        }
+
+        const teacherId = teacherResult[0].teacher_id;
+
+        // Insert TA
+        await pool.request().query(`
+          INSERT INTO TAs (roll_number, name, email, department_id, teacher_id)
+          VALUES ('${ta.roll}', '${ta.name}', '${ta.email}', ${deptId}, ${teacherId})
+        `);
+
+        // Get ta_id
+        const [taResult] = await pool.request().query(`
+          SELECT ta_id FROM TAs WHERE email = '${ta.email}'
+        `);
+
+        const taId = taResult[0].ta_id;
+
+        // Insert User account for TA
+        await pool.request().query(`
           INSERT INTO Users (name, email, password_hash, role, reference_id)
-          VALUES (@name, @email, @password_hash, @role, @reference_id)
+          VALUES ('${ta.name}', '${ta.email}', '${passwordHash}', 'TA', ${taId})
         `);
 
-      taCount++;
-      console.log(`✅ TA inserted: ${name} (${email})`);
+        console.log(`   ✅ ${ta.name} (${ta.roll}) - Supervisor: ${ta.teacher}`);
+        taCount++;
+
+      } catch (err) {
+        console.log(`   ❌ Error inserting ${ta.name}: ${err.message}`);
+      }
     }
 
-    console.log("\n" + "=".repeat(50));
-    console.log("🎉 ALL USERS INSERTED SUCCESSFULLY!");
-    console.log("=".repeat(50));
-    console.log(`👤 Admin:    1 user inserted`);
-    console.log(`📚 Students: ${studentCount} users inserted`);
-    console.log(`🎓 TAs:      ${taCount} users inserted`);
-    console.log("=".repeat(50));
-    console.log("🔑 Default password for all: 12345678");
-    console.log("=".repeat(50));
+    console.log(`\n✅ ${taCount} TAs inserted\n`);
 
-    await sql.close();
+    // ============================================================
+    // SUMMARY
+    // ============================================================
+    console.log("═══════════════════════════════════════");
+    console.log("📊 MANUAL DATA INSERTION SUMMARY");
+    console.log("═══════════════════════════════════════");
+    console.log(`👤 Admins:   1`);
+    console.log(`🎓 Students: ${studentCount}`);
+    console.log(`👨‍🏫 TAs:      ${taCount}`);
+    console.log(`───────────────────────────────────────`);
+    console.log(`👥 Total:    ${1 + studentCount + taCount} users`);
+    console.log("═══════════════════════════════════════");
+    console.log("\n🔐 Default password for all users: 12345678");
+    console.log("📧 Admin email: admin@resora.com\n");
+    console.log("✅ Manual data insertion completed successfully!");
+
+    pool.close();
 
   } catch (err) {
-    console.error("❌ Insert failed:", err.message);
+    console.error("\n❌ ERROR:", err.message);
     console.error(err);
+    process.exit(1);
   }
 }
 
-insertUsersData();
+// Run the script
+console.log("═══════════════════════════════════════");
+console.log("🚀 STARTING MANUAL DATA INSERTION");
+console.log("═══════════════════════════════════════\n");
+
+insertManualData()
+  .then(() => {
+    console.log("🎉 Process completed! Exiting...\n");
+    process.exit(0);
+  })
+  .catch(err => {
+    console.error("❌ Fatal error:", err);
+    process.exit(1);
+  });

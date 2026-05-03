@@ -9,7 +9,7 @@ const Department = sequelize.define("Department", {
   },
 
   name: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(100),  // ✅ Changed from 50
     allowNull: false,
     unique: true,
   }

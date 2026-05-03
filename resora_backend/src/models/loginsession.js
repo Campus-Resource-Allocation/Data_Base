@@ -8,11 +8,33 @@ const LoginSession = sequelize.define("LoginSession", {
     autoIncrement: true,
   },
 
-  user_id: DataTypes.INTEGER,
-  token: DataTypes.TEXT,
-  login_time: DataTypes.DATE,
-  expires_at: DataTypes.DATE,
-  is_active: DataTypes.BOOLEAN,
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  token: {
+    type: DataTypes.STRING(255),  // ✅ Changed from TEXT
+    allowNull: false,
+    unique: true,
+  },
+
+  login_time: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    defaultValue: DataTypes.NOW,
+  },
+
+  expires_at: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+
+  is_active: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  },
 
 }, {
   tableName: "LoginSessions",

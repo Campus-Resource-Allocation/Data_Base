@@ -8,11 +8,32 @@ const TA = sequelize.define("TA", {
     autoIncrement: true,
   },
 
-  roll_number: DataTypes.STRING(20),
-  name: DataTypes.STRING(100),
-  email: DataTypes.STRING(100),
-  department_id: DataTypes.INTEGER,
-  teacher_id: DataTypes.INTEGER,
+  roll_number: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    // ✅ Removed unique constraint
+  },
+
+  name: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
+  },
+
+  email: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
+    // ✅ Removed unique constraint
+  },
+
+  department_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  teacher_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 
 }, {
   tableName: "TAs",

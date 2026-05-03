@@ -11,23 +11,46 @@ const Student = sequelize.define("Student", {
 
   roll_number: {
     type: DataTypes.STRING(20),
+    allowNull: false,
     unique: true,
   },
 
-  name: DataTypes.STRING(100),
-
-  batch_year: DataTypes.SMALLINT,
-
-  section: {
-    type: DataTypes.STRING(5),
-    allowNull: true,
+  name: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
   },
 
-  department_id: DataTypes.INTEGER,
+  batch_year: {
+    type: DataTypes.SMALLINT,
+    allowNull: false,
+  },
 
-  enrollment_status: DataTypes.STRING(20),
+  semester: {
+    type: DataTypes.INTEGER,
+    allowNull: true,  // ✅ Added semester field
+  },
 
-  email: DataTypes.STRING(100),
+  section: {
+    type: DataTypes.STRING(50),  // ✅ Changed from STRING(5)
+    allowNull: false,
+  },
+
+  department_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  enrollment_status: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    defaultValue: 'Active',
+  },
+
+  email: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
+    unique: true,  // ✅ Student email remains unique
+  },
 
 }, {
   tableName: "Students",

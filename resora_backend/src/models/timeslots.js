@@ -8,13 +8,35 @@ const TimeSlot = sequelize.define("TimeSlot", {
     autoIncrement: true,
   },
 
-  department_id: DataTypes.INTEGER,
-  semester: DataTypes.INTEGER,
-  course_code: DataTypes.STRING(20),
+  department_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 
-  day: DataTypes.STRING(10),
-  start_time: DataTypes.TIME,
-  end_time: DataTypes.TIME,
+  semester: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  course_code: {
+    type: DataTypes.STRING(150),  // ✅ Changed from STRING(20) to match Courses
+    allowNull: false,
+  },
+
+  day: {
+    type: DataTypes.STRING(10),
+    allowNull: false,
+  },
+
+  start_time: {
+    type: DataTypes.TIME,
+    allowNull: false,
+  },
+
+  end_time: {
+    type: DataTypes.TIME,
+    allowNull: false,
+  },
 
 }, {
   tableName: "TimeSlots",

@@ -8,11 +8,31 @@ const Room = sequelize.define("Room", {
     autoIncrement: true,
   },
 
-  room_number: DataTypes.STRING(20),
-  building: DataTypes.STRING(50),
-  floor: DataTypes.INTEGER,
-  capacity: DataTypes.INTEGER,
-  room_type: DataTypes.STRING(20),
+  room_number: {
+    type: DataTypes.STRING(100),  // ✅ Changed from STRING(20)
+    allowNull: false,
+    unique: true,
+  },
+
+  building: {
+    type: DataTypes.STRING(100),  // ✅ Changed from STRING(50)
+    allowNull: false,
+  },
+
+  floor: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  capacity: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+
+  room_type: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+  },
 
 }, {
   tableName: "Rooms",

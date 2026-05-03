@@ -1,21 +1,39 @@
 USE [Resora]
+GO
+
+-- ============================================================
+-- DROP ALL TABLES (Clean Start)
+-- ============================================================
+IF OBJECT_ID('RoomBookings', 'U') IS NOT NULL DROP TABLE RoomBookings;
+IF OBJECT_ID('LoginSessions', 'U') IS NOT NULL DROP TABLE LoginSessions;
+IF OBJECT_ID('TAs', 'U') IS NOT NULL DROP TABLE TAs;
+IF OBJECT_ID('Users', 'U') IS NOT NULL DROP TABLE Users;
+IF OBJECT_ID('Schedules', 'U') IS NOT NULL DROP TABLE Schedules;
+IF OBJECT_ID('TimeSlots', 'U') IS NOT NULL DROP TABLE TimeSlots;
+IF OBJECT_ID('Courses', 'U') IS NOT NULL DROP TABLE Courses;
+IF OBJECT_ID('Rooms', 'U') IS NOT NULL DROP TABLE Rooms;
+IF OBJECT_ID('Students', 'U') IS NOT NULL DROP TABLE Students;
+IF OBJECT_ID('Teachers', 'U') IS NOT NULL DROP TABLE Teachers;
+IF OBJECT_ID('Departments', 'U') IS NOT NULL DROP TABLE Departments;
+GO
+
 -- ============================================================
 -- 1. DEPARTMENTS
 -- ============================================================
 CREATE TABLE Departments (
     department_id INT          IDENTITY(1,1) NOT NULL,
-    name          VARCHAR(100)               NOT NULL,
+    name          VARCHAR(100)               NOT NULL,  -- ✅ Altered from VARCHAR(50)
 
     CONSTRAINT PK_Departments      PRIMARY KEY (department_id),
     CONSTRAINT UQ_Departments_Name UNIQUE      (name)
 );
 
 -- ============================================================
--- 2. TEACHERS (removed is_available)
+-- 2. TEACHERS
 -- ============================================================
 CREATE TABLE Teachers (
     teacher_id    INT          IDENTITY(1,1) NOT NULL,
-    name          VARCHAR(100)               NOT NULL,
+    name          VARCHAR(150)               NOT NULL,  -- ✅ Altered from VARCHAR(100)
     department_id INT                        NULL,
     email         VARCHAR(100)               NOT NULL,
 
@@ -34,7 +52,8 @@ CREATE TABLE Students (
     roll_number       VARCHAR(20)                NOT NULL,
     name              VARCHAR(100)               NOT NULL,
     batch_year        SMALLINT                   NOT NULL,
-    section           CHAR(2)                    NOT NULL,
+    semester          INT                        NULL,      -- ✅ Added
+    section           VARCHAR(50)                NOT NULL,  -- ✅ Altered from CHAR(2)
     department_id     INT                        NOT NULL,
     enrollment_status VARCHAR(20)                NOT NULL DEFAULT 'Active',
     email             VARCHAR(100)               NOT NULL,
@@ -53,7 +72,7 @@ CREATE TABLE Students (
 -- ============================================================
 CREATE TABLE Rooms (
     room_id     INT          IDENTITY(1,1) NOT NULL,
-    room_number VARCHAR(3)                 NOT NULL,
+    room_number VARCHAR(100)               NOT NULL,  -- ✅ Altered from VARCHAR(3)
     building    VARCHAR(100)               NOT NULL,
     floor       INT                        NOT NULL,
     capacity    INT                        NOT NULL,
@@ -68,16 +87,16 @@ CREATE TABLE Rooms (
 );
 
 -- ============================================================
--- 5. COURSES (added teacher_id, fixed cascade)
+-- 5. COURSES
 -- ============================================================
 CREATE TABLE Courses (
-    course_code   VARCHAR(20)  NOT NULL,
-    name          VARCHAR(100) NOT NULL,
+    course_code   VARCHAR(150) NOT NULL,  -- ✅ Altered from VARCHAR(20)
+    name          VARCHAR(200) NOT NULL,  -- ✅ Altered from VARCHAR(100)
     credit_hours  INT          NOT NULL,
     department_id INT          NOT NULL,
     course_type   VARCHAR(10)  NOT NULL,
     semester      INT          NOT NULL,
-    teacher_id    INT          NOT NULL,
+    teacher_id    INT          NULL,      -- ✅ Made NULLABLE
 
     CONSTRAINT PK_Courses          PRIMARY KEY (course_code),
     CONSTRAINT CHK_Courses_Credits CHECK       (credit_hours > 0),
@@ -98,7 +117,7 @@ CREATE TABLE TimeSlots (
     slot_id       INT         IDENTITY(1,1) NOT NULL,
     department_id INT                       NOT NULL,
     semester      INT                       NOT NULL,
-    course_code   VARCHAR(20)               NOT NULL,
+    course_code   VARCHAR(150)              NOT NULL,  -- ✅ Matches Courses.course_code
     day           VARCHAR(10)               NOT NULL,
     start_time    TIME                      NOT NULL,
     end_time      TIME                      NOT NULL,
@@ -120,54 +139,60 @@ CREATE TABLE TimeSlots (
 -- 7. SCHEDULES
 -- ============================================================
 CREATE TABLE Schedules (
-    schedule_id   INT      IDENTITY(1,1) NOT NULL,
-    course_code   VARCHAR(20)            NOT NULL,
-    room_id       INT                    NOT NULL,
-    teacher_id    INT                    NOT NULL,
-    slot_id       INT                    NOT NULL,
-    section       CHAR(2)                NOT NULL,
-    batch_year    SMALLINT               NOT NULL,
-    department_id INT                    NOT NULL,
+    schedule_id   INT         IDENTITY(1,1) NOT NULL,
+    course_code   VARCHAR(150)              NOT NULL,  -- ✅ Matches Courses.course_code
+    room_id       INT                       NOT NULL,
+    teacher_id    INT                       NULL,      -- ✅ Made NULLABLE
+    slot_id       INT                       NOT NULL,
+    section       VARCHAR(50)               NOT NULL,  -- ✅ Altered from CHAR(2)
+    department_id INT                       NOT NULL,
+    -- ✅ batch_year REMOVED
 
-    CONSTRAINT PK_Schedules                   PRIMARY KEY (schedule_id),
-    CONSTRAINT FK_Schedules_Course            FOREIGN KEY (course_code)
-                                              REFERENCES  Courses(course_code)
-                                              ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Schedules_Room              FOREIGN KEY (room_id)
-                                              REFERENCES  Rooms(room_id)
-                                              ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Schedules_Teacher           FOREIGN KEY (teacher_id)
-                                              REFERENCES  Teachers(teacher_id)
-                                              ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Schedules_Slot              FOREIGN KEY (slot_id)
-                                              REFERENCES  TimeSlots(slot_id)
-                                              ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT FK_Schedules_Dept              FOREIGN KEY (department_id)
-                                              REFERENCES  Departments(department_id)
-                                              ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT UQ_Schedules_NoRoomClash       UNIQUE (room_id,    slot_id),
-    CONSTRAINT UQ_Schedules_NoTeacherClash    UNIQUE (teacher_id, slot_id),
-    CONSTRAINT UQ_Schedules_NoStudentConflict UNIQUE (course_code, section, batch_year, slot_id)
+    CONSTRAINT PK_Schedules                PRIMARY KEY (schedule_id),
+    CONSTRAINT FK_Schedules_Course         FOREIGN KEY (course_code)
+                                           REFERENCES  Courses(course_code)
+                                           ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT FK_Schedules_Room           FOREIGN KEY (room_id)
+                                           REFERENCES  Rooms(room_id)
+                                           ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT FK_Schedules_Teacher        FOREIGN KEY (teacher_id)
+                                           REFERENCES  Teachers(teacher_id)
+                                           ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT FK_Schedules_Slot           FOREIGN KEY (slot_id)
+                                           REFERENCES  TimeSlots(slot_id)
+                                           ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT FK_Schedules_Dept           FOREIGN KEY (department_id)
+                                           REFERENCES  Departments(department_id)
+                                           ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT UQ_Schedules_NoRoomClash    UNIQUE (room_id, slot_id),
+    CONSTRAINT UQ_Schedules_NoStudentConflict UNIQUE (section, slot_id)  -- ✅ Simplified
 );
+GO
 
+-- ✅ Filtered index for teacher clash (only when teacher assigned)
+CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
+ON Schedules (teacher_id, slot_id)
+WHERE teacher_id IS NOT NULL;
+GO
 
 -- ============================================================
--- 9. USERS
+-- 8. USERS (No unique email constraint)
 -- ============================================================
 CREATE TABLE Users (
     user_id       INT          IDENTITY(1,1) NOT NULL,
+    name          VARCHAR(100)               NOT NULL,  -- ✅ Added name field
     email         VARCHAR(100)               NOT NULL,
     password_hash VARCHAR(255)               NOT NULL,
     role          VARCHAR(10)                NOT NULL,
-    reference_id  INT                       NOT NULL,
+    reference_id  INT                        NOT NULL,
 
     CONSTRAINT PK_Users       PRIMARY KEY (user_id),
-    CONSTRAINT UQ_Users_Email UNIQUE      (email),
+    -- ✅ NO unique email constraint (allows multiple roles)
     CONSTRAINT CHK_Users_Role CHECK       (role IN ('Admin','Teacher','Student','TA'))
 );
 
 -- ============================================================
--- 10. LOGIN SESSIONS
+-- 9. LOGIN SESSIONS
 -- ============================================================
 CREATE TABLE LoginSessions (
     session_id INT          IDENTITY(1,1) NOT NULL,
@@ -184,57 +209,39 @@ CREATE TABLE LoginSessions (
                                       ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- ============================================================
+-- 10. ROOM BOOKINGS
+-- ============================================================
 CREATE TABLE RoomBookings (
-    booking_id     INT IDENTITY(1,1) PRIMARY KEY,
+    booking_id   INT          IDENTITY(1,1) PRIMARY KEY,
+    teacher_id   INT                        NOT NULL,
+    room_id      INT                        NOT NULL,
+    room_type    VARCHAR(20)                NOT NULL,
+    booking_date DATE                       NOT NULL,
+    start_time   TIME                       NOT NULL,
+    end_time     TIME                       NOT NULL,
+    purpose      VARCHAR(30)                NOT NULL,
+    status       VARCHAR(20)                NOT NULL DEFAULT 'Pending',
+    requested_at DATETIME                   NOT NULL DEFAULT GETDATE(),
+    approved_by  INT                        NULL,
 
-    teacher_id     INT NOT NULL,
-    room_id        INT NOT NULL,
-
-    room_type      VARCHAR(20) NOT NULL,   -- ✅ NEW
-
-    booking_date   DATE NOT NULL,
-
-    start_time     TIME NOT NULL,
-    end_time       TIME NOT NULL,
-
-    purpose        VARCHAR(30) NOT NULL,   -- ✅ NEW
-
-    status         VARCHAR(20) NOT NULL DEFAULT 'Pending',
-
-    requested_at   DATETIME NOT NULL DEFAULT GETDATE(),
-
-    approved_by    INT NULL,
-
-    -- =========================
-    -- CONSTRAINTS
-    -- =========================
-
-    CONSTRAINT CHK_RoomBooking_Status
-    CHECK (status IN ('Pending', 'Approved', 'Rejected')),
-
-    CONSTRAINT CHK_RoomBooking_Purpose
-    CHECK (purpose IN (
+    CONSTRAINT CHK_RoomBooking_Status  CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+    CONSTRAINT CHK_RoomBooking_Purpose CHECK (purpose IN (
         'Makeup Class',
         'Assignment Evaluation',
         'Lab Session',
         'Quiz/Test'
     )),
-
-    CONSTRAINT FK_RoomBooking_Teacher
-    FOREIGN KEY (teacher_id)
-    REFERENCES Teachers(teacher_id),
-
-    CONSTRAINT FK_RoomBooking_Room
-    FOREIGN KEY (room_id)
-    REFERENCES Rooms(room_id),
-
-    CONSTRAINT FK_RoomBooking_Admin
-    FOREIGN KEY (approved_by)
-    REFERENCES Users(user_id)
+    CONSTRAINT FK_RoomBooking_Teacher  FOREIGN KEY (teacher_id)
+                                       REFERENCES Teachers(teacher_id),
+    CONSTRAINT FK_RoomBooking_Room     FOREIGN KEY (room_id)
+                                       REFERENCES Rooms(room_id),
+    CONSTRAINT FK_RoomBooking_Admin    FOREIGN KEY (approved_by)
+                                       REFERENCES Users(user_id)
 );
 
 -- ============================================================
--- 11. TAs (added teacher_id)
+-- 11. TAs (No unique constraints)
 -- ============================================================
 CREATE TABLE TAs (
     ta_id         INT          IDENTITY(1,1) NOT NULL,
@@ -245,8 +252,7 @@ CREATE TABLE TAs (
     teacher_id    INT                        NOT NULL,
 
     CONSTRAINT PK_TAs         PRIMARY KEY (ta_id),
-    CONSTRAINT UQ_TAs_Email   UNIQUE      (email),
-    CONSTRAINT UQ_TAs_Roll    UNIQUE      (roll_number),
+    -- ✅ NO unique email or roll_number constraints
     CONSTRAINT FK_TAs_Student FOREIGN KEY (roll_number)
                               REFERENCES  Students(roll_number)
                               ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -260,10 +266,11 @@ CREATE TABLE TAs (
 GO
 
 -- ============================================================
--- TRIGGER: Validate Users.reference_id against role table
+-- TRIGGERS
 -- ============================================================
-GO
-CREATE  TRIGGER TR_Users_ValidateReferenceId
+
+-- Trigger 1: Validate Users.reference_id
+CREATE TRIGGER TR_Users_ValidateReferenceId
 ON Users
 AFTER INSERT, UPDATE
 AS
@@ -273,28 +280,18 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM inserted i
         WHERE
-            -- Teacher
             (i.role = 'Teacher' AND NOT EXISTS (
                 SELECT 1 FROM Teachers WHERE teacher_id = i.reference_id
             ))
-
             OR
-
-            -- Student
             (i.role = 'Student' AND NOT EXISTS (
                 SELECT 1 FROM Students WHERE student_id = i.reference_id
             ))
-
             OR
-
-            -- TA
             (i.role = 'TA' AND NOT EXISTS (
                 SELECT 1 FROM TAs WHERE ta_id = i.reference_id
             ))
-
             OR
-
-            -- Non-admin must have reference_id
             (i.role <> 'Admin' AND i.reference_id IS NULL)
     )
     BEGIN
@@ -304,6 +301,7 @@ BEGIN
 END;
 GO
 
+-- Trigger 2: Auto-generate section for students
 CREATE TRIGGER TR_Students_AutoSection
 ON Students
 INSTEAD OF INSERT
@@ -325,14 +323,10 @@ BEGIN
         i.roll_number,
         i.name,
         i.batch_year,
-        i.semester,  -- ab tumhari passed value use hogi
-
-        -- section calculation (semester-wise)
-        CAST(i.semester AS VARCHAR(1))
-        +
-        CHAR(
-            65 +
-            (
+        i.semester,
+        -- ✅ Auto-generate section based on semester
+        CAST(i.semester AS VARCHAR(1)) + CHAR(
+            65 + (
                 (
                     SELECT COUNT(*)
                     FROM Students s
@@ -342,15 +336,15 @@ BEGIN
                 ) / 20
             )
         ) AS section,
-
         i.department_id,
         ISNULL(i.enrollment_status, 'Active'),
         i.email
-
     FROM inserted i;
 END;
 GO
-CREATE OR ALTER TRIGGER TR_Cleanup_RoomBookings
+
+-- Trigger 3: Cleanup old bookings
+CREATE TRIGGER TR_Cleanup_RoomBookings
 ON RoomBookings
 AFTER INSERT
 AS
@@ -367,124 +361,10 @@ BEGIN
     END TRY
     BEGIN CATCH
         ROLLBACK TRANSACTION;
-
-        -- optional: error throw for debugging
         DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
         RAISERROR(@ErrorMessage, 16, 1);
     END CATCH
 END;
-
-
-
-
-
-
---! diff kam hainj schema kay sath 
-ALTER TABLE Students
-ADD semester INT NULL;
-GO
--- DROP TRIGGER IF EXISTS TR_Students_AutoSection;
-GO
- -- Clear existing data to avoid conflicts with new trigger logic
-ALTER TABLE Rooms
-ALTER COLUMN room_number VARCHAR(100);
-ALTER TABLE Schedules
-ALTER COLUMN section VARCHAR(50);
-ALTER TABLE Departments
-ALTER COLUMN name VARCHAR(100);
-
-ALTER TABLE Teachers
-ALTER COLUMN name VARCHAR(150);
-
-ALTER TABLE Courses
-ALTER COLUMN name VARCHAR(200);
-
-ALTER TABLE Rooms
-ALTER COLUMN room_number VARCHAR(100);
-ALTER TABLE Schedules
-DROP CONSTRAINT UQ_Schedules_NoStudentConflict;
-ALTER TABLE Schedules
-ALTER COLUMN section VARCHAR(50);
-ALTER TABLE Schedules
-ADD CONSTRAINT UQ_Schedules_NoStudentConflict
-UNIQUE (
-    section,
-    slot_id
-);
-ALTER TABLE Courses
-ALTER COLUMN course_code VARCHAR(150);
-
-ALTER TABLE Courses
-ALTER COLUMN teacher_id INT NULL;
-
-ALTER TABLE Schedules
-ALTER COLUMN teacher_id INT NULL;
-
-
--- ALTER TABLE Schedules
--- DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
-
-
--- CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
--- ON Schedules (teacher_id, slot_id)
--- WHERE teacher_id IS NOT NULL;
-
--- Drop unique constraint first
-
-USE [Resora]
 GO
 
--- ============================================================
--- COURSES: Make teacher_id NULLABLE
--- ============================================================
-ALTER TABLE Courses
-ALTER COLUMN teacher_id INT NULL;
-GO
-
--- ============================================================
--- SCHEDULES: Make teacher_id NULLABLE
--- ============================================================
-ALTER TABLE Schedules
-ALTER COLUMN teacher_id INT NULL;
-GO
-
--- ============================================================
--- SCHEDULES: Drop old teacher clash constraint
--- ============================================================
-ALTER TABLE Schedules
-DROP CONSTRAINT UQ_Schedules_NoTeacherClash;
-GO
-
--- ============================================================
--- SCHEDULES: Add filtered unique index (only when teacher assigned)
--- ============================================================
-CREATE UNIQUE INDEX UQ_Schedules_NoTeacherClash
-ON Schedules (teacher_id, slot_id)
-WHERE teacher_id IS NOT NULL;
-GO
--- 1. Drop constraint (if exists)
-IF EXISTS (
-    SELECT 1 
-    FROM sys.objects 
-    WHERE name = 'UQ_Schedules_NoStudentConflict'
-)
-BEGIN
-    ALTER TABLE Schedules
-    DROP CONSTRAINT UQ_Schedules_NoStudentConflict;
-END
-GO
-
--- 2. Drop column
-ALTER TABLE Schedules
-DROP COLUMN batch_year;
-GO
-
-USE [Resora]
-GO
-
--- Drop unique email constraint from Users table
-ALTER TABLE Users
-DROP CONSTRAINT UQ_Users_Email;
-GO
-
--- Drop unique roll_number constraint from TAs table
+PRINT '✅ Schema created successfully!';
