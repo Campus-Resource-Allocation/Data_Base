@@ -33,4 +33,12 @@ router.get(
   controller.get_my_bookings
 );
 
+// ✅ NEW: CANCEL MY BOOKING
+router.delete(
+  "/cancel-booking/:booking_id",
+  verifyToken,
+  allowRoles("Teacher"),
+  controller.cancel_my_booking
+);
+
 module.exports = router;

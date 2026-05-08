@@ -178,6 +178,66 @@ exports.get_my_bookings = async (user_id, role) => {
 };
 
 // =============================================
+// ✅ NEW: CANCEL MY BOOKING (TA/TEACHER)
+// =============================================
+
+exports.cancel_my_booking = async (booking_id, user_id, role) => {
+  try {
+    console.log("🚫 Cancelling booking:", { booking_id, user_id, role });
+
+    // Get teacher_id for this user
+    const teacher_id = await resolveTeacherId(user_id, role);
+
+    // Check if booking exists and belongs to this teacher
+    const [bookings] = await sequelize.query(`
+      SELECT 
+        booking_id,
+        teacher_id,
+        status
+      FROM RoomBookings
+      WHERE booking_id = :booking_id
+    `, {
+      replacements: { booking_id }
+    });
+
+    if (!bookings || bookings.length === 0) {
+      throw new Error("Booking not found");
+    }
+
+    const booking = bookings[0];
+
+    // Check if booking belongs to this teacher
+    if (booking.teacher_id !== teacher_id) {
+      throw new Error("You can only cancel your own bookings");
+    }
+
+    // Check if booking is still in Pending status (not yet approved/rejected by admin)
+    if (booking.status !== 'Pending') {
+      throw new Error(`Cannot cancel booking with status: ${booking.status}. Only 'Pending' bookings can be cancelled.`);
+    }
+
+    // Delete the booking from database
+    await sequelize.query(`
+      DELETE FROM RoomBookings
+      WHERE booking_id = :booking_id
+    `, {
+      replacements: { booking_id }
+    });
+
+    console.log("✅ Booking cancelled and deleted");
+
+    return {
+      success: true,
+      message: "Booking cancelled successfully"
+    };
+
+  } catch (err) {
+    console.error("❌ Cancel booking error:", err);
+    throw new Error(err.message);
+  }
+};
+
+// =============================================
 // ADMIN: GET ALL BOOKING REQUESTS
 // =============================================
 
