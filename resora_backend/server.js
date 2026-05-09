@@ -18,11 +18,7 @@ if (!fs.existsSync(uploadDir)) {
 // ---------------- CORS MIDDLEWARE ----------------
 // ---------------- CORS MIDDLEWARE ----------------
 app.use(cors({
-  origin: [
-    'http://localhost:3001', 
-    'http://localhost:5000',
-    'https://resoraa.netlify.app'  // ✅ YE ADD KARO
-  ],
+  origin: true,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -68,9 +64,9 @@ app.use((err, req, res, next) => {
 const startServer = async () => {
   try {
     console.log('🔄 Attempting to connect to database...\n');
-    
+
     await sequelize.authenticate();
-    
+
     console.log('✅ DB Connected successfully!\n');
 
     const PORT = process.env.PORT || 3000;
@@ -85,7 +81,7 @@ const startServer = async () => {
     console.error('\n❌ Failed to start server!\n');
     console.error('🔍 Error Details:');
     console.error(`   ${err.message}\n`);
-    
+
     // Specific error guidance
     if (err.message.includes('ENOTFOUND') || err.message.includes('getaddrinfo')) {
       console.error('💡 Database server not found!');
@@ -105,11 +101,11 @@ const startServer = async () => {
       console.error(`   → Database name: ${process.env.DB_NAME}`);
       console.error('   → Check if database exists on Azure\n');
     }
-    
+
     console.error('📋 Full error:');
     console.error(err);
     console.error('\n');
-    
+
     process.exit(1);
   }
 };
