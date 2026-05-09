@@ -16,13 +16,17 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 // ---------------- CORS MIDDLEWARE ----------------
-// ---------------- CORS MIDDLEWARE ----------------
 app.use(cors({
   origin: true,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  preflightContinue: false,
+  optionsSuccessStatus: 204
 }));
+
+// ✅ Handle preflight OPTIONS requests explicitly
+app.options('*', cors());
 
 // ---------------- BODY PARSER ----------------
 app.use(express.json());
