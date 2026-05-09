@@ -25,9 +25,6 @@ app.use(cors({
   optionsSuccessStatus: 204
 }));
 
-// ✅ Handle preflight OPTIONS requests explicitly
-app.options('*', cors());
-
 // ---------------- BODY PARSER ----------------
 app.use(express.json());
 
@@ -86,7 +83,6 @@ const startServer = async () => {
     console.error('🔍 Error Details:');
     console.error(`   ${err.message}\n`);
 
-    // Specific error guidance
     if (err.message.includes('ENOTFOUND') || err.message.includes('getaddrinfo')) {
       console.error('💡 Database server not found!');
       console.error('   → Check DB_HOST in your .env file');
