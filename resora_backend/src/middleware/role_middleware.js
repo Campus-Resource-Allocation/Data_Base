@@ -9,7 +9,7 @@ function allowRoles(...allowedRoles) {
 
       if (!allowedRoles.includes(userRole)) {
         return res.status(403).json({
-          error: "Access denied. Admin only."
+          error: "Access denied. Insufficient permissions."
         });
       }
 
